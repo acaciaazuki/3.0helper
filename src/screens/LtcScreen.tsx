@@ -73,6 +73,9 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
                 </>,
               ]}
             />
+            <a className="btn btn-secondary" href="#/process">
+              🗺️ 看完整流程圖：每一步要等多久、誰會聯絡你
+            </a>
             <CallButton number="1966" label="打 1966 申請長照" />
             <p className="small">1966 服務時間：週一到週五 上午 8:30–12:00、下午 1:30–5:30。</p>
           </Card>

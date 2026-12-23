@@ -771,3 +771,98 @@ details.rules {
 .rules-body {
   padding: 0.4rem 0 0.6rem;
 }
+
+/* 流程圖 */
+.flow {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.flow-step {
+  position: relative;
+  background: var(--card);
+  border: 3px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+  margin-bottom: 2.2rem;
+}
+.flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2rem;
+  transform: translateX(-50%);
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 22px solid var(--primary);
+}
+.flow-step:last-child {
+  border-style: dashed;
+  margin-bottom: 1rem;
+}
+.flow-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.flow-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.flow-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.flow-wait {
+  display: inline-block;
+  margin: 0.6rem 0 0.2rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--maybe-bg);
+  border: 2px solid var(--maybe-line);
+  font-weight: 700;
+}
+.flow-step p {
+  margin: 0.4rem 0;
+}
+.flow-who {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0;
+}
+.flow-who div {
+  background: #f4f2ec;
+  border-radius: 10px;
+  padding: 0.4rem 0.7rem;
+}
+.flow-who dt {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--primary-dark);
+}
+.flow-who dd {
+  margin: 0;
+}
+.flow-tip {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+@media (min-width: 640px) {
+  .flow-who {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media print {
+  .flow-step {
+    break-inside: avoid;
+  }
+}

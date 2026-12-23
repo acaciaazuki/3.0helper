@@ -118,3 +118,13 @@ describe('代購服務', () => {
     expect(screen.getAllByText('208 元').length).toBeGreaterThan(0)
   })
 })
+
+describe('申請流程圖', () => {
+  it('有 7 個步驟，每步寫要等多久和誰會聯絡', async () => {
+    await goto('#/process')
+    render(<App />)
+    expect(document.querySelectorAll('.flow-wait').length).toBe(7)
+    expect(screen.getAllByText(/誰會聯絡你/).length).toBe(7)
+    expect(screen.getAllByText(/個案管理員/).length).toBeGreaterThan(0)
+  })
+})

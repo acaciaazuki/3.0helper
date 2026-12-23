@@ -5,6 +5,7 @@ import { AboutScreen } from './screens/AboutScreen'
 import { BarthelScreen } from './screens/BarthelScreen'
 import { CarerScreen } from './screens/CarerScreen'
 import { CostScreen } from './screens/CostScreen'
+import { ProcessScreen } from './screens/ProcessScreen'
 import { DisabilityScreen } from './screens/DisabilityScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { LtcScreen } from './screens/LtcScreen'
@@ -54,6 +55,7 @@ export function App() {
         {route === '/resources' && <ResourcesScreen />}
         {route === '/about' && <AboutScreen />}
         {route === '/cost' && <CostScreen />}
+        {route === '/process' && <ProcessScreen />}
       </main>
       <footer className="footer">
         <p>結果僅供參考，實際以長照管理中心、勞動部及社政單位評估為準。</p>

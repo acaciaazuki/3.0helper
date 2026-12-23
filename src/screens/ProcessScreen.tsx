@@ -1,0 +1,129 @@
+import { CallButton, Card, Sources } from '../components/ui'
+import { SOURCES } from '../data/meta'
+
+interface Step {
+  title: string
+  what: string
+  wait: string
+  contact: string
+  you: string
+  tip?: string
+}
+
+/** 長照申請流程（時程為一般作業時限，各縣市不同） */
+export const PROCESS_STEPS: Step[] = [
+  {
+    title: '提出申請',
+    what: '打 1966，或到各縣市長照管理中心、區公所、衛生所申請。住院中可以請醫院的「出院準備服務」幫忙申請。',
+    wait: '當天',
+    contact: '1966 接線人員會問他的基本資料和需要什麼幫忙',
+    you: '1966（週一到週五 8:30–12:00、13:30–17:30）',
+    tip: '先準備好他的身分證字號、住址、聯絡電話。',
+  },
+  {
+    title: '照管專員打電話約時間',
+    what: '長照管理中心收到申請後，會派「照顧管理專員」（照專）打電話給你，約時間到家裡評估。',
+    wait: '大約 1–3 個工作天',
+    contact: '照顧管理專員',
+    you: '長照管理中心或 1966',
+    tip: '這段時間請注意接聽陌生的市話或手機。',
+  },
+  {
+    title: '照管專員到家評估',
+    what: '照專到家看他生活上哪些事需要幫忙，評定「長照需要等級」（第 1 到 8 級），決定每月補助額度。大約需要 1 小時，最好主要照顧的家人在場。',
+    wait: '通常在申請後 1–2 週內到家評估',
+    contact: '照顧管理專員',
+    you: '照顧管理專員（評估時可以留他的電話）',
+    tip: '平常怎麼樣就怎麼說，不要因為客人來就硬撐，評估才會準。',
+  },
+  {
+    title: '個案管理員到家討論照顧計畫',
+    what: '評估後，會有一位「個案管理員」（A 個管）聯絡你，到家討論要用哪些服務、一週幾次、什麼時間，寫成照顧計畫。',
+    wait: '大約 2–3 個工作天',
+    contact: '個案管理員',
+    you: '個案管理員（之後的主要窗口）',
+    tip: '把最需要幫忙的時段、家裡的狀況都告訴個管員。',
+  },
+  {
+    title: '照顧計畫審核',
+    what: '個管員把照顧計畫送回長照管理中心，由照管專員審核通過。',
+    wait: '大約 3 個工作天',
+    contact: '通常不用做什麼，個管員會通知你結果',
+    you: '個案管理員',
+  },
+  {
+    title: '服務單位聯絡、開始服務',
+    what: '居家服務、日照、交通接送、輔具等服務單位會打電話跟你約時間，開始提供服務。自己付的部分付給服務單位。',
+    wait: '派案後大約 7 天內開始第一次服務',
+    contact: '服務單位（例如居家服務單位的督導）',
+    you: '服務單位督導；對服務不滿意，可以找個案管理員',
+    tip: '第一次服務時，確認照服員的名字、來的時間和要做的項目。',
+  },
+  {
+    title: '之後的追蹤',
+    what: '個管員每個月至少打一次電話關心，大約每 6 個月到家訪視一次，重新調整照顧計畫。',
+    wait: '持續',
+    contact: '個案管理員',
+    you: '個案管理員；狀況變差可以請他申請「複評」，重新評估等級',
+  },
+]
+
+export function ProcessScreen() {
+  return (
+    <div className="process">
+      <h1 className="page-title">長照怎麼申請？流程圖</h1>
+      <p className="intro">從打電話申請到開始用服務，一般大約 2 到 4 週，各縣市不同（例如新北市公告從申請到核定在 11 個工作天內）。下面是每一步要等多久、誰會打給你、有問題可以找誰。</p>
+
+      <ol className="flow" aria-label="長照申請流程">
+        {PROCESS_STEPS.map((s, i) => (
+          <li key={s.title} className="flow-step">
+            <div className="flow-head">
+              <span className="flow-no" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h2>{s.title}</h2>
+            </div>
+            <p className="flow-wait">⏱ 要等多久：{s.wait}</p>
+            <p>{s.what}</p>
+            <dl className="flow-who">
+              <div>
+                <dt>📞 誰會聯絡你</dt>
+                <dd>{s.contact}</dd>
+              </div>
+              <div>
+                <dt>🙋 你可以找誰</dt>
+                <dd>{s.you}</dd>
+              </div>
+            </dl>
+            {s.tip && <p className="flow-tip">💡 {s.tip}</p>}
+          </li>
+        ))}
+      </ol>
+
+      <Card title="正在住院怎麼辦？">
+        <p>住院時就可以請病房護理師聯絡醫院的「出院準備服務」。醫院會在住院期間幫忙評估和申請，出院回家就能接上服務，不用回家再等。</p>
+      </Card>
+
+      <Card title="等太久或有問題">
+        <ul className="bullets">
+          <li>超過上面的時間都沒人聯絡，可以打 1966 或所在縣市的長照管理中心問進度。</li>
+          <li>對評估結果、照顧計畫或服務不滿意，先跟個案管理員說；還是不行，可以向縣市長照管理中心申訴。</li>
+        </ul>
+        <CallButton number="1966" label="打 1966 問進度" />
+      </Card>
+
+      <div className="result-actions no-print">
+        <a className="btn btn-secondary" href="#/ltc">
+          看能不能申請長照
+        </a>
+        <a className="btn btn-secondary" href="#/cost">
+          🧮 試算要付多少錢
+        </a>
+        <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
+          🖨️ 列印流程圖
+        </button>
+      </div>
+      <Sources list={SOURCES.process} />
+    </div>
+  )
+}
