@@ -25,6 +25,8 @@ export interface CostInput {
   tripPrice: number
   trips: number
   aids: number
+  /** 輔具：第一組 4 萬或第二組 6 萬（115 年 7 月起） */
+  aidsGroup: 1 | 2
   /** 照顧及專業服務：每月次數 */
   care: Record<string, number>
   /** 喘息服務：每年次數 */
@@ -39,6 +41,7 @@ export const defaultCost = (): CostInput => ({
   tripPrice: 0,
   trips: 0,
   aids: 0,
+  aidsGroup: 1,
   care: {},
   respite: {},
 })

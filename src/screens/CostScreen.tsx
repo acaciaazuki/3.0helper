@@ -28,7 +28,7 @@ import {
 import { SOURCES } from '../data/meta'
 import { useStore } from '../store'
 
-const AIDS_LIMIT = 40000
+const AIDS_LIMITS = { 1: 40000, 2: 60000 } as const
 const AIDS_RATE: Record<Income, number> = { low: 0, mid: 0.1, general: 0.3 }
 
 export function CostScreen() {
@@ -59,6 +59,7 @@ export function CostScreen() {
   const respite = split(sumItems(RESPITE_ITEMS, cost.respite, remote), rLimit, RESPITE_RATE[income])
 
   // 輔具（3 年）
+  const AIDS_LIMIT = AIDS_LIMITS[cost.aidsGroup ?? 1]
   const aids = split(cost.aids, AIDS_LIMIT, AIDS_RATE[income])
 
   const monthlyPay = care.pay + (transport?.pay ?? 0)
@@ -139,15 +140,8 @@ export function CostScreen() {
 
 
       <Card title="2. 照顧及專業服務（每個月）">
-        <p>
-          第 {level} 級每月額度 <strong>{money(CARE_LIMIT[level])}</strong>
-          {foreignCarer && (
-            <>
-              ，有請外籍看護只能用 30%，也就是 <strong>{money(careLimit)}</strong>
-            </>
-          )}
-          。自己付 <strong>{pct(CARE_RATE[income])}</strong>。
-        </p>
+        <LimitLine amount={careLimit} per="月" note={`第 ${level} 級${foreignCarer ? `，有請外籍看護只能用 ${money(CARE_LIMIT[level])} 的 30%` : ''}；額度內自己付 ${pct(CARE_RATE[income])}`} />
+        <p className="howto">「照顧及專業服務」裡有很多種服務，按 ＋ 選擇、按 − 刪除，就會算出金額。</p>
         <QuotaBar limit={careLimit} used={care.total} period="本月" />
         {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
         {!foreignCarer && (
@@ -205,10 +199,12 @@ export function CostScreen() {
           </Field>
         )}
         {zone && (
-          <p>
-            屬於<strong>第 {zone} 區</strong>，每月額度 <strong>{money(TRANSPORT_LIMIT[zone])}</strong>，自己付{' '}
-            <strong>{pct(TRANSPORT_RATE[zone][income])}</strong>。
-          </p>
+          <LimitLine
+            amount={TRANSPORT_LIMIT[zone]}
+            per="月"
+            estimate={Math.floor(TRANSPORT_LIMIT[zone] * TRANSPORT_RATE[zone][income])}
+            note={`第 ${zone} 區；額度內自己付 ${pct(TRANSPORT_RATE[zone][income])}`}
+          />
         )}
         {transport && zone && <QuotaBar limit={TRANSPORT_LIMIT[zone]} used={transport.total} period="本月" />}
         <Field label="單趟車資">
@@ -225,9 +221,8 @@ export function CostScreen() {
       </Card>
 
       <Card title="4. 喘息服務（每一年）">
-        <p>
-          讓照顧的家人休息。第 {level} 級每年額度 <strong>{money(rLimit)}</strong>，自己付 <strong>{pct(RESPITE_RATE[income])}</strong>。
-        </p>
+        <LimitLine amount={rLimit} per="年" note={`第 ${level} 級；額度內自己付 ${pct(RESPITE_RATE[income])}`} />
+        <p className="howto">讓照顧的家人休息。「喘息服務」裡有多種方式，按 ＋ 選擇、按 − 刪除，就會算出金額。</p>
         <QuotaBar limit={rLimit} used={respite.total} period="今年" />
         <ItemList
           title="喘息的方式"
@@ -241,14 +236,41 @@ export function CostScreen() {
       </Card>
 
       <Card title="5. 輔具和居家無障礙（每 3 年）">
-        <p>
-          輪椅、助行器、洗澡椅、扶手、斜坡等。每 3 年額度 <strong>{money(AIDS_LIMIT)}</strong>，自己付 <strong>{pct(AIDS_RATE[income])}</strong>。每一項輔具政府有補助上限，實際以輔具單位報價和核定為準。
-        </p>
+        <Field label="選哪一組補助？" help="兩組只能擇一。第二組從 115 年 7 月起，含智慧科技輔具租賃，但居家無障礙改善 3 年最多 2 萬元。">
+          <div className="seg seg-col" role="group" aria-label="輔具補助組別">
+            <button type="button" aria-pressed={(cost.aidsGroup ?? 1) === 1} onClick={() => setCost({ aidsGroup: 1 })}>
+              第一組：3 年 40,000 元（一般輔具、居家無障礙）
+            </button>
+            <button type="button" aria-pressed={cost.aidsGroup === 2} onClick={() => setCost({ aidsGroup: 2 })}>
+              第二組：3 年 60,000 元（含智慧科技輔具租賃）
+            </button>
+          </div>
+        </Field>
+        <LimitLine
+          amount={AIDS_LIMIT}
+          per="3年"
+          estimate={Math.floor(AIDS_LIMIT * AIDS_RATE[income])}
+          note={`輪椅、助行器、洗澡椅、扶手、斜坡等；額度內自己付 ${pct(AIDS_RATE[income])}。每項輔具另有補助上限，以輔具單位報價和核定為準`}
+        />
         <QuotaBar limit={AIDS_LIMIT} used={aids.total} period="3 年內" />
         <Field label="輔具總價">
           <NumberInput value={cost.aids} unit="元" onChange={(v) => setCost({ aids: v })} />
         </Field>
         <SplitBox s={aids} rate={AIDS_RATE[income]} limit={AIDS_LIMIT} period="3 年內" />
+      </Card>
+
+      <Card title="注意事項">
+        <ol className="formula">
+          <li>照顧及專業服務的補助額度，當月沒用完可以保留 6 個月。</li>
+          <li>
+            基本身體清潔（BA01）包含：梳頭修面、穿脫衣服、床上擦澡、床上洗頭、排泄物清理（含當次更換尿布、倒尿袋等）。
+          </li>
+          <li>
+            基本日常照顧（BA02）包含：協助翻身、移位、上下床、坐下和起身、刷牙洗臉、穿脫衣服、上廁所、換尿布或衛生棉、倒尿桶、清洗便桶、造口袋清理、洗臉洗手、刮鬍子、剪指甲、協助吃藥、整理床鋪和換床單、會陰沖洗等，每天最多 6 單位（3 小時）。
+          </li>
+          <li>陪同就醫（BA14）不包含定期復健和洗腎。</li>
+          <li>日間照顧、家庭托顧的價格依長照等級（第 2 到 8 級）不同，會照你選的等級自動計算。</li>
+        </ol>
       </Card>
 
       <Card title="怎麼算的">
@@ -524,6 +546,24 @@ function SelectedPanel({ panels, monthlyPay }: { panels: Panel[]; monthlyPay: nu
           )}
         </section>
       ))}
+    </div>
+  )
+}
+
+/** 政府補助上限（＋用滿額度時的自負額推估） */
+function LimitLine({ amount, per, estimate, note }: { amount: number; per: string; estimate?: number; note?: string }) {
+  return (
+    <div className="limit-line">
+      <p>
+        政府補助上限：<strong>{amount.toLocaleString('zh-TW')} 元／{per}</strong>
+      </p>
+      {estimate !== undefined && (
+        <p>
+          自負額推估：<strong>{estimate.toLocaleString('zh-TW')} 元／{per}</strong>
+          <span className="small">（用滿額度時）</span>
+        </p>
+      )}
+      {note && <p className="small">{note}</p>}
     </div>
   )
 }

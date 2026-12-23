@@ -82,7 +82,7 @@ export const CARE_GROUPS: ServiceGroup[] = [
     title: '照服員到家：日常生活',
     items: [
       { code: 'BA07', name: '協助洗澡、洗頭', desc: '在浴室幫忙洗澡和洗頭，含穿脫衣服、換尿布', unit: '次', price: 325, priceRemote: 385, homeCare: true },
-      { code: 'BA01', name: '基本身體清潔', desc: '在床上擦澡、洗頭、換衣服、換尿布', unit: '次', price: 260, priceRemote: 310, homeCare: true },
+      { code: 'BA01', name: '基本身體清潔', desc: '梳頭修面、穿脫衣服、床上擦澡、床上洗頭、排泄物清理（含當次換尿布、倒尿袋）', unit: '次', price: 260, priceRemote: 310, homeCare: true },
       { code: 'BA23', name: '協助洗頭', desc: '只洗頭（不能和洗澡、身體清潔同時算）', unit: '次', price: 200, priceRemote: 240, homeCare: true },
       { code: 'BA24', name: '協助上廁所', desc: '協助如廁、處理排泄物、尿袋或造口袋', unit: '次', price: 220, priceRemote: 265, homeCare: true },
       { code: 'BA05', name: '一般備餐', desc: '在家幫忙準備一餐飯，並收拾清潔', unit: '次', price: 310, priceRemote: 370, homeCare: true },
@@ -90,7 +90,7 @@ export const CARE_GROUPS: ServiceGroup[] = [
       { code: 'BA04', name: '協助餵飯或灌食', desc: '協助吃飯或管灌餵食，一餐算一次', unit: '餐', price: 130, priceRemote: 155, homeCare: true },
       { code: 'BA16', name: '代購、代領、代送', desc: '幫忙買東西、領藥、送東西或辦事，限住家 5 公里內', unit: '次', price: 130, priceRemote: 155, homeCare: true },
       { code: 'BA15', name: '家務協助', desc: '打掃他的房間、洗他的衣服，每 30 分鐘算一次', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
-      { code: 'BA02', name: '基本日常照顧', desc: '協助起床、移位、上下床等，每 30 分鐘算一次，一天最多 3 小時', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
+      { code: 'BA02', name: '基本日常照顧', desc: '協助翻身、移位、上下床、刷牙洗臉、上廁所、換尿布、協助吃藥、整理床鋪等，每 30 分鐘算一次，一天最多 3 小時', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
       { code: 'BA03', name: '量血壓、體溫、脈搏', desc: '測量生命徵象並記錄', unit: '次', price: 35, priceRemote: 40, homeCare: true },
     ],
   },
@@ -98,7 +98,7 @@ export const CARE_GROUPS: ServiceGroup[] = [
     id: 'out',
     title: '照服員到家：陪伴和外出',
     items: [
-      { code: 'BA14', name: '陪同看醫生', desc: '幫忙掛號、陪看診、轉告醫生交代的事，出門 1.5 小時內算一次', unit: '次', price: 685, priceRemote: 825, homeCare: true },
+      { code: 'BA14', name: '陪同看醫生', desc: '幫忙掛號、陪看診、轉告醫生交代的事，出門 1.5 小時內算一次（不含定期復健和洗腎）', unit: '次', price: 685, priceRemote: 825, homeCare: true },
       { code: 'BA13', name: '陪同外出', desc: '陪他出門散步、辦事（不含車資），每 30 分鐘算一次', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
       { code: 'BA20', name: '陪伴服務', desc: '到家陪伴、看著他、陪讀報紙，每 30 分鐘算一次', unit: '30 分鐘', price: 175, priceRemote: 210, homeCare: true },
       { code: 'BA18', name: '安全看視', desc: '限失智等心智障礙者，到家看顧安全，每 30 分鐘算一次', unit: '30 分鐘', price: 200, priceRemote: 240, homeCare: true },

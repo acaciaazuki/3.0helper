@@ -1472,3 +1472,22 @@ details.items {
     grid-column: 1 / -1;
   }
 }
+.limit-line {
+  background: var(--mist);
+  border-radius: 14px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 0.6rem;
+}
+.limit-line p {
+  margin: 0.15rem 0;
+}
+.limit-line strong {
+  font-size: 1.15rem;
+  color: var(--primary-dark);
+}
+.howto {
+  background: var(--apricot);
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem;
+  font-weight: 600;
+}

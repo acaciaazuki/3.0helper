@@ -152,3 +152,17 @@ describe('剩餘額度與已選清單', () => {
     expect(screen.getAllByText(/本月額度剩/).length).toBeGreaterThan(0)
   })
 })
+
+describe('額度寫法', () => {
+  it('交通與輔具顯示補助上限和自負額推估', async () => {
+    useStore.getState().resetCost()
+    useStore.getState().setCost({ county: '新北市', aidsGroup: 2 })
+    await goto('#/cost')
+    render(<App />)
+    expect(screen.getAllByText('1,840 元／月').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('496 元／月').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('60,000 元／3年').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('18,000 元／3年').length).toBeGreaterThan(0)
+    expect(screen.getByText(/可以保留 6 個月/)).toBeTruthy()
+  })
+})
