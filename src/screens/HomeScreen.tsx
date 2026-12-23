@@ -1,17 +1,20 @@
+import type { ReactNode } from 'react'
+import { DocIcon, HandsIcon, HomeIcon, PhoneIcon, TileArrow } from '../components/Icons'
+
 interface Link {
   href: string
   title: string
   sub: string
 }
 interface Section {
-  icon: string
+  icon: ReactNode
   title: string
   links: Link[]
 }
 
 const SECTIONS: Section[] = [
   {
-    icon: '🏠',
+    icon: <HomeIcon />,
     title: '長照服務（長照 3.0）',
     links: [
       { href: '#/ltc', title: '我可以申請嗎？', sub: '回答是或否，馬上知道' },
@@ -21,7 +24,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    icon: '🤝',
+    icon: <HandsIcon />,
     title: '外籍看護',
     links: [
       { href: '#/carer', title: '我可以請外籍看護嗎？', sub: '要不要做巴氏量表、怎麼申請' },
@@ -29,12 +32,12 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    icon: '📄',
+    icon: <DocIcon />,
     title: '身心障礙證明',
     links: [{ href: '#/disability', title: '我可以申請嗎？', sub: '資格、流程、要帶什麼' }],
   },
   {
-    icon: '☎️',
+    icon: <PhoneIcon />,
     title: '電話和資源',
     links: [{ href: '#/resources', title: '常用電話和資源', sub: '專線電話、找附近的長照單位' }],
   },
@@ -43,12 +46,17 @@ const SECTIONS: Section[] = [
 export function HomeScreen() {
   return (
     <div>
-      <h1 className="page-title home-title">家裡有人需要照顧嗎？</h1>
-      <p className="intro">選你想知道的事，大部分只要回答「是」或「否」。</p>
+      <header className="hero">
+        <span className="hero-badge">長照申請小幫手・陪你一步一步來</span>
+        <h1 className="page-title home-title">家裡有人需要照顧嗎？</h1>
+        <span className="hero-line" aria-hidden="true" />
+        <p className="intro">選你想知道的事，大部分只要回答「是」或「否」。</p>
+      </header>
       {SECTIONS.map((s) => (
         <section key={s.title} className="hub">
           <h2>
-            <span aria-hidden="true">{s.icon}</span> {s.title}
+            <span className="hub-icon">{s.icon}</span>
+            {s.title}
           </h2>
           <nav className="hub-links" aria-label={s.title}>
             {s.links.map((l) => (
@@ -57,9 +65,7 @@ export function HomeScreen() {
                   <strong>{l.title}</strong>
                   <small>{l.sub}</small>
                 </span>
-                <span className="tile-arrow" aria-hidden="true">
-                  ›
-                </span>
+                <TileArrow />
               </a>
             ))}
           </nav>

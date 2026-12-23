@@ -37,9 +37,13 @@ export function App() {
           type="button"
           className="font-toggle"
           aria-pressed={fontSize === 'xlarge'}
+          aria-label={fontSize === 'large' ? '字體放大' : '字體恢復預設大小'}
           onClick={() => setFontSize(fontSize === 'large' ? 'xlarge' : 'large')}
         >
-          {fontSize === 'large' ? '字再大一點' : '字小一點'}
+          <span className="font-a" aria-hidden="true">
+            A
+          </span>
+          {fontSize === 'large' ? '字體放大' : '恢復預設'}
         </button>
       </header>
       <main id="main" className={route === '/cost' ? 'wide' : undefined}>

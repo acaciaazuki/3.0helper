@@ -1,4 +1,5 @@
 import { FlowRunner } from '../components/FlowRunner'
+import { TileArrow } from '../components/Icons'
 import { CallButton, Card, ResultActions, Sources, Verdict } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { ltcResult } from '../data/results'
@@ -69,27 +70,21 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
                 <strong>🗺️ 怎麼申請？要等多久？</strong>
                 <small>每一步誰會聯絡你、要準備什麼</small>
               </span>
-              <span className="tile-arrow" aria-hidden="true">
-                ›
-              </span>
+              <TileArrow />
             </a>
             <a className="tile" href="#/services">
               <span className="tile-text">
                 <strong>📋 有哪些服務？</strong>
                 <small>照服員能做什麼、補助額度</small>
               </span>
-              <span className="tile-arrow" aria-hidden="true">
-                ›
-              </span>
+              <TileArrow />
             </a>
             <a className="tile" href="#/cost">
               <span className="tile-text">
                 <strong>🧮 要付多少錢？</strong>
                 <small>政府補助和自己付的試算</small>
               </span>
-              <span className="tile-arrow" aria-hidden="true">
-                ›
-              </span>
+              <TileArrow />
             </a>
           </nav>
         </>

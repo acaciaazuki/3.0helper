@@ -1,0 +1,66 @@
+/** 線條圓潤的 SVG 圖示（取代系統 Emoji） */
+const base = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+}
+
+export function HomeIcon() {
+  return (
+    <svg {...base}>
+      <path d="M3.5 10.5 12 4l8.5 6.5" />
+      <path d="M5.5 9v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9" />
+      <path d="M12 17.5s-3-1.8-3-3.8a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2-3 3.8-3 3.8z" />
+    </svg>
+  )
+}
+
+export function HandsIcon() {
+  return (
+    <svg {...base}>
+      <path d="M12 7.5c-1.2-1.6-4-1.4-4.6.7-.4 1.5.6 2.8 4.6 5.3 4-2.5 5-3.8 4.6-5.3-.6-2.1-3.4-2.3-4.6-.7z" />
+      <path d="M3 14.5l3.2 3.2a3 3 0 0 0 2.1.9H13" />
+      <path d="M21 14.5l-3.2 3.2a3 3 0 0 1-2.1.9H13" />
+      <path d="M3 14.5 5 12.5M21 14.5l-2-2" />
+    </svg>
+  )
+}
+
+export function DocIcon() {
+  return (
+    <svg {...base}>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+      <path d="M14 3v5h5" />
+      <path d="M9 13h6M9 17h4" />
+    </svg>
+  )
+}
+
+export function PhoneIcon() {
+  return (
+    <svg {...base}>
+      <path d="M6.6 3.5h2.6l1.4 4-2 1.3a11 11 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" />
+    </svg>
+  )
+}
+
+export function ChevronIcon() {
+  return (
+    <svg {...base} strokeWidth={2.6}>
+      <path d="M9.5 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+/** 卡片右側的圓底箭頭 */
+export function TileArrow() {
+  return (
+    <span className="tile-arrow" aria-hidden="true">
+      <ChevronIcon />
+    </span>
+  )
+}

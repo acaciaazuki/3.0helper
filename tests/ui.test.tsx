@@ -24,10 +24,10 @@ describe('畫面', () => {
     await goto('#/')
     render(<App />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      '🏠 長照服務（長照 3.0）',
-      '🤝 外籍看護',
-      '📄 身心障礙證明',
-      '☎️ 電話和資源',
+      '長照服務（長照 3.0）',
+      '外籍看護',
+      '身心障礙證明',
+      '電話和資源',
     ])
     expect(screen.getByText('要付多少錢？')).toBeTruthy()
   })
