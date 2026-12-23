@@ -11,6 +11,7 @@ import {
   RESPITE_RATE,
   TRANSPORT_LIMIT,
   TRANSPORT_RATE,
+  availableAt,
   careLimitFor,
   communityItems,
   money,
@@ -44,7 +45,8 @@ export function CostScreen() {
 
   // 照顧及專業服務（每月）
   const careItems: Item[] = [...CARE_GROUPS.flatMap((g) => g.items), ...communityItems(level)]
-  const usableCare = careItems.filter((it) => !(foreignCarer && it.homeCare))
+  const usable = (it: Item) => !(foreignCarer && it.homeCare) && availableAt(it, level)
+  const usableCare = careItems.filter(usable)
   const careLimit = careLimitFor(level, foreignCarer)
   const care = split(sumItems(usableCare, cost.care, remote), careLimit, CARE_RATE[income])
 
@@ -112,19 +114,23 @@ export function CostScreen() {
           。自己付 <strong>{pct(CARE_RATE[income])}</strong>。
         </p>
         {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
-        {CARE_GROUPS.map((g) =>
-          g.items.some((it) => !(foreignCarer && it.homeCare)) ? (
+        {CARE_GROUPS.map((g, i) => {
+          const items = g.items.filter(usable)
+          if (!items.length) return null
+          return (
             <ItemList
               key={g.id}
               title={g.title}
-              items={g.items.filter((it) => !(foreignCarer && it.homeCare))}
+              items={items}
               counts={cost.care}
               remote={remote}
               per="每月"
+              collapsible
+              defaultOpen={i === 0 || items.some((it) => (cost.care[it.code] ?? 0) > 0)}
               onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
             />
-          ) : null,
-        )}
+          )
+        })}
         <ItemList
           title={`日間照顧、家庭托顧（第 ${level} 級的價格）`}
           items={communityItems(level)}
@@ -294,28 +300,43 @@ function ItemList(props: {
   counts: Record<string, number>
   remote: boolean
   per: string
+  collapsible?: boolean
+  defaultOpen?: boolean
   onChange: (code: string, n: number) => void
 }) {
+  const list = (
+    <ul>
+      {props.items.map((it) => (
+        <li key={it.code}>
+          <div className="item-head">
+            <strong>{it.name}</strong>
+            <span className="item-price">
+              {money(priceOf(it, props.remote))}／{it.unit}
+            </span>
+          </div>
+          <p className="small">{it.desc}</p>
+          <div className="item-count">
+            <span>{props.per}</span>
+            <Stepper value={props.counts[it.code] ?? 0} unit="次" onChange={(n) => props.onChange(it.code, n)} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+  if (props.collapsible) {
+    return (
+      <details className="items" open={props.defaultOpen}>
+        <summary>
+          {props.title}（{props.items.length} 項）
+        </summary>
+        {list}
+      </details>
+    )
+  }
   return (
     <div className="items">
       <h4>{props.title}</h4>
-      <ul>
-        {props.items.map((it) => (
-          <li key={it.code}>
-            <div className="item-head">
-              <strong>{it.name}</strong>
-              <span className="item-price">
-                {money(priceOf(it, props.remote))}／{it.unit}
-              </span>
-            </div>
-            <p className="small">{it.desc}</p>
-            <div className="item-count">
-              <span>{props.per}</span>
-              <Stepper value={props.counts[it.code] ?? 0} unit="次" onChange={(n) => props.onChange(it.code, n)} />
-            </div>
-          </li>
-        ))}
-      </ul>
+      {list}
     </div>
   )
 }

@@ -723,3 +723,21 @@ main {
     display: none;
   }
 }
+details.items {
+  margin-top: 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 0 0.8rem;
+}
+details.items summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  color: var(--primary-dark);
+}
+details.items[open] summary {
+  border-bottom: 1px solid var(--line);
+}

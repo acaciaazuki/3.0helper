@@ -105,3 +105,16 @@ describe('費用試算畫面', () => {
     expect(screen.getByText(/日間照顧中心（全天）/)).toBeTruthy()
   })
 })
+
+describe('代購服務', () => {
+  it('試算頁看得到代購並能計算', async () => {
+    useStore.getState().resetCost()
+    await goto('#/cost')
+    render(<App />)
+    const row = screen.getByText('代購、代領、代送').closest('li')!
+    const plus = row.querySelector('button[aria-label="增加"]')!
+    for (let i = 0; i < 10; i++) fireEvent.click(plus)
+    // 1300 × 16% = 208
+    expect(screen.getAllByText('208 元').length).toBeGreaterThan(0)
+  })
+})

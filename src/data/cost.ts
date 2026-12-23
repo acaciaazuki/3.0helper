@@ -63,6 +63,8 @@ export interface Item {
   priceRemote: number
   /** 是否屬於居家照顧服務（請外籍看護的家庭不能用） */
   homeCare?: boolean
+  /** 最低長照等級 */
+  minLevel?: Level
 }
 
 export interface ServiceGroup {
@@ -71,17 +73,49 @@ export interface ServiceGroup {
   items: Item[]
 }
 
-/** 照顧及專業服務：常用項目（附表四） */
+/** 照顧及專業服務（附表四） */
 export const CARE_GROUPS: ServiceGroup[] = [
   {
     id: 'home',
-    title: '照服員到家（居家服務）',
+    title: '照服員到家：日常生活',
     items: [
-      { code: 'BA07', name: '協助洗澡、洗頭', desc: '照服員到家幫忙洗澡和洗頭', unit: '次', price: 325, priceRemote: 385, homeCare: true },
-      { code: 'BA01', name: '基本身體清潔', desc: '擦澡、換衣服、清潔身體', unit: '次', price: 260, priceRemote: 310, homeCare: true },
-      { code: 'BA05', name: '備餐', desc: '幫忙準備一餐飯', unit: '次', price: 310, priceRemote: 370, homeCare: true },
-      { code: 'BA02', name: '基本日常照顧', desc: '協助起居、上下床、如廁等，每 30 分鐘算一次', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
+      { code: 'BA07', name: '協助洗澡、洗頭', desc: '在浴室幫忙洗澡和洗頭，含穿脫衣服、換尿布', unit: '次', price: 325, priceRemote: 385, homeCare: true },
+      { code: 'BA01', name: '基本身體清潔', desc: '在床上擦澡、洗頭、換衣服、換尿布', unit: '次', price: 260, priceRemote: 310, homeCare: true },
+      { code: 'BA23', name: '協助洗頭', desc: '只洗頭（不能和洗澡、身體清潔同時算）', unit: '次', price: 200, priceRemote: 240, homeCare: true },
+      { code: 'BA24', name: '協助上廁所', desc: '協助如廁、處理排泄物、尿袋或造口袋', unit: '次', price: 220, priceRemote: 265, homeCare: true },
+      { code: 'BA05', name: '備餐', desc: '在家幫忙準備一餐飯，並收拾清潔', unit: '次', price: 310, priceRemote: 370, homeCare: true },
+      { code: 'BA04', name: '協助餵飯或灌食', desc: '協助吃飯或管灌餵食，一餐算一次', unit: '餐', price: 130, priceRemote: 155, homeCare: true },
+      { code: 'BA16', name: '代購、代領、代送', desc: '幫忙買東西、領藥、送東西或辦事，限住家 5 公里內', unit: '次', price: 130, priceRemote: 155, homeCare: true },
       { code: 'BA15', name: '家務協助', desc: '打掃他的房間、洗他的衣服，每 30 分鐘算一次', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
+      { code: 'BA02', name: '基本日常照顧', desc: '協助起居、上下床等，每 30 分鐘算一次，一天最多 3 小時', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
+    ],
+  },
+  {
+    id: 'out',
+    title: '照服員到家：陪伴和外出',
+    items: [
+      { code: 'BA14', name: '陪同看醫生', desc: '幫忙掛號、陪看診、轉告醫生交代的事，出門 1.5 小時內算一次', unit: '次', price: 685, priceRemote: 825, homeCare: true },
+      { code: 'BA13', name: '陪同外出', desc: '陪他出門散步、辦事（不含車資），每 30 分鐘算一次', unit: '30 分鐘', price: 195, priceRemote: 235, homeCare: true },
+      { code: 'BA20', name: '陪伴服務', desc: '到家陪伴、看著他、陪讀報紙，每 30 分鐘算一次', unit: '30 分鐘', price: 175, priceRemote: 210, homeCare: true },
+      { code: 'BA18', name: '安全看視', desc: '限失智等心智障礙者，到家看顧安全，每 30 分鐘算一次', unit: '30 分鐘', price: 200, priceRemote: 240, homeCare: true },
+      { code: 'BA12', name: '協助上下樓梯', desc: '扶他上下樓梯或搬輪椅（家裡有電梯不能用）', unit: '次', price: 130, priceRemote: 155, homeCare: true },
+    ],
+  },
+  {
+    id: 'body',
+    title: '照服員到家：身體照顧',
+    items: [
+      { code: 'BA10', name: '翻身拍背', desc: '幫臥床的人翻身、拍背', unit: '次', price: 155, priceRemote: 190, homeCare: true },
+      { code: 'BA11', name: '肢體關節活動', desc: '幫他活動手腳關節，或陪他練習站立', unit: '次', price: 195, priceRemote: 235, homeCare: true },
+      { code: 'BA17e', name: '把藥放進藥盒', desc: '照藥袋分好一週的藥，每週 1 次', unit: '次', price: 50, priceRemote: 60, homeCare: true },
+      { code: 'BA17d1', name: '驗血糖', desc: '用血糖機驗血糖，每天最多 1 次', unit: '次', price: 50, priceRemote: 60, homeCare: true },
+      { code: 'BA17c', name: '尿管、鼻胃管清潔', desc: '清潔管路、換固定膠布，每週最多 7 次', unit: '次', price: 50, priceRemote: 60, homeCare: true },
+      { code: 'BA17a', name: '抽痰（氣切管）', desc: '人工氣道抽痰和氣切口照護，每天最多 3 次', unit: '次', price: 75, priceRemote: 90, homeCare: true },
+      { code: 'BA17b', name: '抽痰（口腔）', desc: '口腔內分泌物抽吸，每天最多 3 次', unit: '次', price: 65, priceRemote: 80, homeCare: true },
+      { code: 'BA17d2', name: '甘油球通便', desc: '每週最多 3 次', unit: '次', price: 50, priceRemote: 60, homeCare: true },
+      { code: 'BA08', name: '足部照護', desc: '限糖尿病患者，照護腳趾甲和腳部皮膚', unit: '次', price: 500, priceRemote: 600, homeCare: true },
+      { code: 'BA09', name: '到宅沐浴車', desc: '沐浴車開到家裡洗澡，限第 5 級以上', unit: '次', price: 2200, priceRemote: 2640, homeCare: true, minLevel: 5 },
+      { code: 'BA09a', name: '到宅沐浴車（有管路或用呼吸器）', desc: '有護理師同行，限第 5 級以上', unit: '次', price: 2500, priceRemote: 3000, homeCare: true, minLevel: 5 },
     ],
   },
   {
@@ -91,11 +125,17 @@ export const CARE_GROUPS: ServiceGroup[] = [
       { code: 'CA07', name: '居家復能', desc: '治療師到家教他自己做日常生活的事，3 次算一組', unit: '組（3 次）', price: 4500, priceRemote: 5400 },
       { code: 'CB01a', name: '營養照護', desc: '營養師到家指導飲食，3 次算一組', unit: '組（3 次）', price: 4500, priceRemote: 5400 },
       { code: 'CB02', name: '進食與吞嚥照護', desc: '容易嗆到、吞嚥困難時的訓練和指導', unit: '組', price: 9000, priceRemote: 10800 },
+      { code: 'CB03', name: '困擾行為照護', desc: '失智或情緒行為問題的評估和照顧指導，3 次算一組', unit: '組（3 次）', price: 4500, priceRemote: 5400 },
       { code: 'CB04', name: '臥床或長期活動受限照護', desc: '長期臥床者的照顧指導', unit: '組', price: 9000, priceRemote: 10800 },
       { code: 'CD02', name: '居家護理指導', desc: '護理師到家指導照顧技巧', unit: '組', price: 6000, priceRemote: 7200 },
+      { code: 'CC01', name: '居家環境安全規劃', desc: '評估家裡哪裡容易跌倒、怎麼改無障礙，2 次算一組', unit: '組（2 次）', price: 2000, priceRemote: 2400 },
+      { code: 'CA08', name: '個別化服務計畫', desc: '特定對象的生活自理和社會參與訓練，4 次算一組', unit: '組（4 次）', price: 6000, priceRemote: 7200 },
     ],
   },
 ]
+
+/** 依等級可以用的項目 */
+export const availableAt = (it: Item, level: Level) => !it.minLevel || level >= it.minLevel
 
 /** 日間照顧、家庭托顧：價格依長照等級（第一型＝第 2 級 … 第七型＝第 8 級） */
 const DAYCARE_FULL: Record<Level, [number, number]> = {
@@ -132,6 +172,8 @@ export function communityItems(level: Level): Item[] {
     { code: `BB${String(t * 2 - 1).padStart(2, '0')}`, name: '日間照顧中心（全天）', desc: '白天到日照中心，晚上回家', unit: '天', price: DAYCARE_FULL[level][0], priceRemote: DAYCARE_FULL[level][1] },
     { code: `BB${String(t * 2).padStart(2, '0')}`, name: '日間照顧中心（半天）', desc: '上午或下午到日照中心', unit: '半天', price: DAYCARE_HALF[level][0], priceRemote: DAYCARE_HALF[level][1] },
     { code: `BC${String(t * 2 - 1).padStart(2, '0')}`, name: '家庭托顧（全天）', desc: '白天到照顧服務員的家裡被照顧', unit: '天', price: FAMILYCARE_FULL[level][0], priceRemote: FAMILYCARE_FULL[level][1] },
+    { code: 'BD01', name: '在日照或家托洗澡', desc: '在日照中心或家托的浴室協助洗澡', unit: '次', price: 200, priceRemote: 240 },
+    { code: 'BD02', name: '在日照或家托吃晚餐', desc: '準備晚餐、協助吃飯和飯後清潔口腔', unit: '次', price: 150, priceRemote: 180 },
     { code: 'BD03', name: '日照的交通接送', desc: '日照中心或家托的接送，單程算一趟', unit: '趟', price: 115, priceRemote: 140 },
   ]
 }

@@ -41,3 +41,18 @@ describe('費用試算', () => {
     expect(zoneOf('彰化縣', true)).toBe(2)
   })
 })
+
+describe('照顧組合清單', () => {
+  it('有代購服務，價格 130 元', async () => {
+    const { CARE_GROUPS } = await import('../src/data/cost')
+    const all = CARE_GROUPS.flatMap((g) => g.items)
+    expect(all.find((x) => x.code === 'BA16')).toMatchObject({ price: 130, priceRemote: 155 })
+    expect(new Set(all.map((x) => x.code)).size).toBe(all.length)
+  })
+  it('到宅沐浴車限第5級以上', async () => {
+    const { CARE_GROUPS, availableAt } = await import('../src/data/cost')
+    const bus = CARE_GROUPS.flatMap((g) => g.items).find((x) => x.code === 'BA09')!
+    expect(availableAt(bus, 4)).toBe(false)
+    expect(availableAt(bus, 5)).toBe(true)
+  })
+})
