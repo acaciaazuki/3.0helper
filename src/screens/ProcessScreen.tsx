@@ -8,6 +8,8 @@ interface Step {
   contact: string
   you: string
   tip?: string
+  /** 這一步要先準備的東西 */
+  prep?: string[]
 }
 
 /** 長照申請流程（時程為一般作業時限，各縣市不同） */
@@ -16,9 +18,9 @@ export const PROCESS_STEPS: Step[] = [
     title: '提出申請',
     what: '打 1966，或到各縣市長照管理中心、區公所、衛生所申請。住院中可以請醫院的「出院準備服務」幫忙申請。',
     wait: '當天',
-    contact: '1966 接線人員會問他的基本資料和需要什麼幫忙',
+    contact: '不用等，由你主動打電話',
     you: '1966（週一到週五 8:30–12:00、13:30–17:30）',
-    tip: '要準備的資料寫在下面。',
+    prep: ['他的姓名、身分證字號、住址、電話', '主要照顧的家人是誰、怎麼聯絡', '有的話：診斷證明、身心障礙證明、低收入戶或中低收入戶證明', '他現在生活上最需要幫忙的地方（例如洗澡、出門看醫生）'],
   },
   {
     title: '照管專員打電話約時間',
@@ -95,19 +97,20 @@ export function ProcessScreen() {
                 <dd>{s.you}</dd>
               </div>
             </dl>
+            {s.prep && (
+              <div className="flow-prep">
+                <p className="field-label">📝 打電話前先準備</p>
+                <ul className="bullets">
+                  {s.prep.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {s.tip && <p className="flow-tip">💡 {s.tip}</p>}
           </li>
         ))}
       </ol>
-
-      <Card title="打電話申請前先準備">
-        <ul className="bullets">
-          <li>他的姓名、身分證字號、住址、電話</li>
-          <li>主要照顧的家人是誰、怎麼聯絡</li>
-          <li>有的話：診斷證明、身心障礙證明、低收入戶或中低收入戶證明</li>
-          <li>他現在生活上最需要幫忙的地方（例如洗澡、出門看醫生）</li>
-        </ul>
-      </Card>
 
       <Card title="正在住院怎麼辦？">
         <p>住院時就可以請病房護理師聯絡醫院的「出院準備服務」。醫院會在住院期間幫忙評估和申請，出院回家就能接上服務，不用回家再等。</p>

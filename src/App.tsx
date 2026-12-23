@@ -42,7 +42,7 @@ export function App() {
           {fontSize === 'large' ? '字再大一點' : '字小一點'}
         </button>
       </header>
-      <main id="main">
+      <main id="main" className={route === '/cost' ? 'wide' : undefined}>
         {route !== '/' && (
           <a href="#/" className="home-link no-print">
             ← 回首頁

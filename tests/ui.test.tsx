@@ -138,3 +138,17 @@ describe('申請流程圖', () => {
     expect(screen.getAllByText(/個案管理員/).length).toBeGreaterThan(0)
   })
 })
+
+describe('剩餘額度與已選清單', () => {
+  it('選服務後，進度條和已選清單會更新', async () => {
+    useStore.getState().resetCost()
+    useStore.getState().setCost({ level: 2, care: { BB01: 20 } }) // 675×20 = 13,500 > 10,020
+    await goto('#/cost')
+    render(<App />)
+    // 超過額度 3,480
+    expect(screen.getAllByText(/超過額度 3,480 元/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('日間照顧中心（全天）').length).toBeGreaterThan(1) // 清單裡也有
+    expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/本月額度剩/).length).toBeGreaterThan(0)
+  })
+})

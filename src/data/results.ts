@@ -14,8 +14,8 @@ export interface LtcResult {
 }
 
 const IDENTITY_TEXT: Record<(typeof LTC_IDENTITY_IDS)[number], string> = {
-  age65: '65 歲以上',
-  indigenous55: '55 歲以上的原住民',
+  age65: '已經 65 歲以上',
+  indigenous55: '是 55 歲以上的原住民',
   dementia: '有失智症',
   disabilityCert: '有身心障礙證明',
   pac: '正在接受急性後期照護（PAC）',

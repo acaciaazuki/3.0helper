@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Card, Sources } from '../components/ui'
 import {
   CARE_GROUPS,
@@ -62,10 +62,52 @@ export function CostScreen() {
   const aids = split(cost.aids, AIDS_LIMIT, AIDS_RATE[income])
 
   const monthlyPay = care.pay + (transport?.pay ?? 0)
+  const [sheetOpen, setSheetOpen] = useState(false)
+
+  const linesOf = (items: Item[], counts: Record<string, number>): Line[] =>
+    items
+      .filter((it) => (counts[it.code] ?? 0) > 0)
+      .map((it) => ({
+        key: it.code,
+        name: it.name,
+        detail: `${money(priceOf(it, remote))} × ${counts[it.code]}`,
+        amount: priceOf(it, remote) * counts[it.code],
+      }))
+
+  const panels: Panel[] = [
+    { title: '照顧及專業服務', period: '每月', limit: careLimit, s: care, rate: CARE_RATE[income], lines: linesOf(usableCare, cost.care) },
+    ...(transport && zone
+      ? [
+          {
+            title: '交通接送',
+            period: '每月',
+            limit: TRANSPORT_LIMIT[zone],
+            s: transport,
+            rate: TRANSPORT_RATE[zone][income],
+            lines:
+              cost.trips > 0 && cost.tripPrice > 0
+                ? [{ key: 'trip', name: '就醫交通', detail: `${money(cost.tripPrice)} × ${cost.trips} 趟`, amount: transport.total }]
+                : [],
+          },
+        ]
+      : []),
+    { title: '喘息服務', period: '每年', limit: rLimit, s: respite, rate: RESPITE_RATE[income], lines: linesOf(RESPITE_ITEMS, cost.respite) },
+    {
+      title: '輔具和居家無障礙',
+      period: '3 年內',
+      limit: AIDS_LIMIT,
+      s: aids,
+      rate: AIDS_RATE[income],
+      lines: cost.aids > 0 ? [{ key: 'aids', name: '輔具總價', detail: '', amount: cost.aids }] : [],
+    },
+  ]
+  const panel = <SelectedPanel panels={panels} monthlyPay={monthlyPay} />
 
   return (
     <div className="cost">
       <h1 className="page-title">長照費用試算</h1>
+      <div className="cost-layout">
+      <div className="cost-main">
       <p className="intro">先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</p>
 
       <Card title="1. 他的狀況">
@@ -95,12 +137,6 @@ export function CostScreen() {
         </Field>
       </Card>
 
-      <div className="summary" aria-live="polite">
-        <p>
-          每個月自己大約付 <strong>{money(monthlyPay)}</strong>
-        </p>
-        <p className="small">（照顧及專業服務 ＋ 交通接送；喘息和輔具另外算，見下面）</p>
-      </div>
 
       <Card title="2. 照顧及專業服務（每個月）">
         <p>
@@ -112,6 +148,7 @@ export function CostScreen() {
           )}
           。自己付 <strong>{pct(CARE_RATE[income])}</strong>。
         </p>
+        <QuotaBar limit={careLimit} used={care.total} period="本月" />
         {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
         {!foreignCarer && (
           <p className="small">
@@ -173,6 +210,7 @@ export function CostScreen() {
             <strong>{pct(TRANSPORT_RATE[zone][income])}</strong>。
           </p>
         )}
+        {transport && zone && <QuotaBar limit={TRANSPORT_LIMIT[zone]} used={transport.total} period="本月" />}
         <Field label="單趟車資">
           <NumberInput value={cost.tripPrice} unit="元" onChange={(v) => setCost({ tripPrice: v })} />
         </Field>
@@ -190,6 +228,7 @@ export function CostScreen() {
         <p>
           讓照顧的家人休息。第 {level} 級每年額度 <strong>{money(rLimit)}</strong>，自己付 <strong>{pct(RESPITE_RATE[income])}</strong>。
         </p>
+        <QuotaBar limit={rLimit} used={respite.total} period="今年" />
         <ItemList
           title="喘息的方式"
           items={RESPITE_ITEMS}
@@ -205,6 +244,7 @@ export function CostScreen() {
         <p>
           輪椅、助行器、洗澡椅、扶手、斜坡等。每 3 年額度 <strong>{money(AIDS_LIMIT)}</strong>，自己付 <strong>{pct(AIDS_RATE[income])}</strong>。每一項輔具政府有補助上限，實際以輔具單位報價和核定為準。
         </p>
+        <QuotaBar limit={AIDS_LIMIT} used={aids.total} period="3 年內" />
         <Field label="輔具總價">
           <NumberInput value={cost.aids} unit="元" onChange={(v) => setCost({ aids: v })} />
         </Field>
@@ -232,6 +272,23 @@ export function CostScreen() {
         </a>
       </div>
       <Sources list={SOURCES.cost} />
+      </div>
+      <aside className="cost-aside" aria-label="已選的服務">
+        {panel}
+      </aside>
+      </div>
+
+      <div className={`cost-bar no-print${sheetOpen ? ' open' : ''}`}>
+        {sheetOpen && <div className="cost-sheet">{panel}</div>}
+        <button type="button" className="cost-bar-btn" aria-expanded={sheetOpen} onClick={() => setSheetOpen(!sheetOpen)}>
+          <span>
+            照顧額度剩 <strong>{money(Math.max(0, careLimit - care.total))}</strong>
+            <br />
+            每月自己付 <strong>{money(monthlyPay)}</strong>
+          </span>
+          <span className="cost-bar-toggle">{sheetOpen ? '收起 ▼' : '已選服務 ▲'}</span>
+        </button>
+      </div>
     </div>
   )
 }
@@ -383,3 +440,90 @@ function SplitBox({ s, rate, limit, period }: { s: Split; rate: number; limit: n
   )
 }
 
+
+interface Line {
+  key: string
+  name: string
+  detail: string
+  amount: number
+}
+interface Panel {
+  title: string
+  period: string
+  limit: number
+  s: Split
+  rate: number
+  lines: Line[]
+}
+
+/** 剩餘額度進度條 */
+function QuotaBar({ limit, used, period }: { limit: number; used: number; period: string }) {
+  const remaining = Math.max(0, limit - used)
+  const over = Math.max(0, used - limit)
+  const ratio = limit > 0 ? Math.min(1, used / limit) : 0
+  const tone = over > 0 ? 'over' : ratio >= 0.8 ? 'warn' : 'ok'
+  return (
+    <div className={`quota quota-${tone}`}>
+      <div className="quota-text">
+        <span>
+          {period}額度剩 <strong>{money(remaining)}</strong>
+        </span>
+        <span className="small">
+          已用 {money(Math.min(used, limit))}／{money(limit)}
+        </span>
+      </div>
+      <div
+        className="quota-track"
+        role="progressbar"
+        aria-label={`${period}額度已用`}
+        aria-valuemin={0}
+        aria-valuemax={limit}
+        aria-valuenow={Math.min(used, limit)}
+      >
+        <div className="quota-fill" style={{ width: `${ratio * 100}%` }} />
+      </div>
+      {over > 0 && <p className="quota-over">超過額度 {money(over)}，超過的部分要全額自費。</p>}
+    </div>
+  )
+}
+
+/** 已選的服務清單（電腦右側、手機底部） */
+function SelectedPanel({ panels, monthlyPay }: { panels: Panel[]; monthlyPay: number }) {
+  const anything = panels.some((p) => p.lines.length > 0)
+  return (
+    <div className="selected">
+      <h2>已選的服務</h2>
+      <p className="selected-total">
+        每月自己付 <strong>{money(monthlyPay)}</strong>
+      </p>
+      <p className="small">照顧及專業服務＋交通接送；喘息和輔具另外列在下面。</p>
+      {!anything && <p className="small">還沒選服務。按服務旁邊的 ＋ 就會出現在這裡。</p>}
+      {panels.map((p) => (
+        <section key={p.title} className="selected-group">
+          <h3>
+            {p.title}（{p.period}）
+          </h3>
+          <QuotaBar limit={p.limit} used={p.s.total} period={p.period === '每月' ? '本月' : p.period === '每年' ? '今年' : p.period} />
+          {p.lines.length > 0 && (
+            <>
+              <ul>
+                {p.lines.map((l) => (
+                  <li key={l.key}>
+                    <span>
+                      {l.name}
+                      {l.detail && <small>{l.detail}</small>}
+                    </span>
+                    <strong>{money(l.amount)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <p className="selected-sum">
+                政府補助 {money(p.s.gov)}，自己付 <strong>{money(p.s.pay)}</strong>
+              </p>
+            </>
+          )}
+        </section>
+      ))}
+    </div>
+  )
+}
