@@ -13,7 +13,7 @@ const MAP_SEARCHES = [
 const SITES = [
   { url: 'https://1966.gov.tw/', name: '衛福部長照專區（1966）', what: '長照服務的官方說明' },
   { url: 'https://www.sfaa.gov.tw/', name: '衛福部社會及家庭署', what: '身心障礙、老人福利' },
-  { url: 'https://fw.wda.gov.tw/', name: '勞動部 跨國勞動力事務', what: '請外籍看護的官方說明' },
+  { url: 'https://fw.wda.gov.tw/', name: '外國人勞動權益網（勞動部）', what: '請外籍看護的官方說明' },
   { url: 'https://www.taiwanjobs.gov.tw/', name: '台灣就業通', what: '80 歲以上申請外籍看護時，在這裡登記找人' },
 ]
 
