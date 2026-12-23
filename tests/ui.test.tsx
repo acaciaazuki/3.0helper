@@ -20,11 +20,22 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('畫面', () => {
-  it('首頁有四個主要功能', async () => {
+  it('首頁依主題分成四區', async () => {
     await goto('#/')
     render(<App />)
-    expect(screen.getByText('我可以申請長照服務嗎？')).toBeTruthy()
-    expect(screen.getByText('常用電話和資源')).toBeTruthy()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      '🏠 長照服務（長照 3.0）',
+      '🤝 外籍看護',
+      '📄 身心障礙證明',
+      '☎️ 電話和資源',
+    ])
+    expect(screen.getByText('要付多少錢？')).toBeTruthy()
+  })
+
+  it('長照有哪些服務頁', async () => {
+    await goto('#/services')
+    render(<App />)
+    expect(screen.getByText('照服員不能做什麼？')).toBeTruthy()
   })
 
   it('長照問答一路點到結果', async () => {
@@ -32,7 +43,6 @@ describe('畫面', () => {
     render(<App />)
     click('是') // 65歲
     for (let i = 0; i < 5; i++) click('是')
-    click(/一般家庭/)
     click('否') // 外籍看護
     click('是') // 住院
     expect(screen.getByText('很有機會可以申請長照服務')).toBeTruthy()

@@ -21,7 +21,7 @@ describe('長照', () => {
   it('65歲以上又需要幫忙 → 很有機會', () => {
     const { a, asked } = run('ltc', {
       age65: 'yes', adlBath: 'yes', adlEat: 'no', adlMove: 'yes', iadl: 'yes', memory: 'no',
-      income: 'general', foreignCarer: 'no', inHospital: 'no',
+      foreignCarer: 'no', inHospital: 'no',
     })
     expect(asked[0]).toBe('age65')
     expect(asked).not.toContain('indigenous55')
@@ -36,14 +36,14 @@ describe('長照', () => {
     const { a } = run('ltc', {
       age65: 'no', indigenous55: 'no', dementia: 'yes',
       adlBath: 'no', adlEat: 'no', adlMove: 'no', iadl: 'yes', memory: 'yes',
-      income: 'low', foreignCarer: 'no', inHospital: 'yes',
+      foreignCarer: 'no', inHospital: 'yes',
     })
     expect(ltcResult(a).tone).toBe('good')
   })
   it('身分符合但生活都能自理 → 可能還用不到', () => {
     const { a } = run('ltc', {
       age65: 'yes', adlBath: 'no', adlEat: 'no', adlMove: 'no', iadl: 'no', memory: 'no',
-      income: 'unknown', foreignCarer: 'no', inHospital: 'no',
+      foreignCarer: 'no', inHospital: 'no',
     })
     expect(ltcResult(a).need).toBe('no')
   })

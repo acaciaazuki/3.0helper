@@ -74,18 +74,6 @@ export const ltcFlow: Flow = {
       text: '他常常忘東忘西、會迷路，或需要有人看著才放心嗎？',
     },
     {
-      id: 'income',
-      kind: 'choice',
-      text: '家裡的經濟狀況是哪一種？',
-      hint: '這會影響自己要付多少錢，不會影響能不能申請。',
-      options: [
-        { value: 'low', label: '低收入戶或中低收入戶', hint: '有政府列冊的證明' },
-        { value: 'mid', label: '有領中低收入老人生活津貼，或身心障礙者生活補助' },
-        { value: 'general', label: '都沒有（一般家庭）' },
-        { value: 'unknown', label: '不知道' },
-      ],
-    },
-    {
       id: 'foreignCarer',
       kind: 'yesno',
       text: '家裡現在有請外籍看護（看護移工）嗎？',
@@ -112,8 +100,8 @@ export const ltcFlow: Flow = {
     // 2. 生活上需不需要幫忙
     const m = firstMissing(a, [...LTC_NEED_IDS])
     if (m) return m
-    // 3. 補充資訊（影響自付比例和申請管道）
-    return firstMissing(a, ['income', 'foreignCarer', 'inHospital'])
+    // 3. 補充資訊（影響申請管道和可用的服務）
+    return firstMissing(a, ['foreignCarer', 'inHospital'])
   },
 }
 

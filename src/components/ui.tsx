@@ -92,9 +92,6 @@ export function ResultActions({ onRestart }: { onRestart: () => void }) {
       <button type="button" className="btn btn-secondary" onClick={onRestart}>
         ↺ 重新回答
       </button>
-      <a className="btn btn-secondary" href="#/">
-        🏠 回首頁
-      </a>
     </div>
   )
 }

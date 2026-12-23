@@ -38,8 +38,7 @@ export function CostScreen() {
   const resetCost = useStore((s) => s.resetCost)
 
   // 沒填過的話，帶入長照問答的答案
-  const ltcIncome = ltc.income === 'low' || ltc.income === 'mid' || ltc.income === 'general' ? ltc.income : undefined
-  const income: Income = cost.income ?? ltcIncome ?? 'general'
+  const income: Income = cost.income ?? 'general'
   const foreignCarer = cost.foreignCarer ?? ltc.foreignCarer === 'yes'
   const { level, remote } = cost
 
@@ -114,7 +113,11 @@ export function CostScreen() {
           。自己付 <strong>{pct(CARE_RATE[income])}</strong>。
         </p>
         {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
-        {!foreignCarer && <HomeCareRules />}
+        {!foreignCarer && (
+          <p className="small">
+            想知道照服員能做什麼、不能做什麼，請看<a href="#/services">長照有哪些服務</a>。
+          </p>
+        )}
         {CARE_GROUPS.map((g, i) => {
           const items = g.items.filter(usable)
           if (!items.length) return null
@@ -380,30 +383,3 @@ function SplitBox({ s, rate, limit, period }: { s: Split; rate: number; limit: n
   )
 }
 
-/** 居家服務員可以做、不能做的事 */
-function HomeCareRules() {
-  return (
-    <details className="items rules">
-      <summary>照服員可以幫忙什麼？不能做什麼？</summary>
-      <div className="rules-body">
-        <p className="field-label">✅ 可以幫忙</p>
-        <ul className="bullets">
-          <li>洗澡、擦澡、洗頭、換衣服，或叫到宅沐浴車</li>
-          <li>起床、上下床、上廁所、換尿布</li>
-          <li>煮飯、準備管灌飲食、餵飯或灌食</li>
-          <li>量血壓體溫、翻身拍背、活動手腳、扶上下樓梯、看顧安全、巡視</li>
-          <li>陪看醫生、陪散步或辦事、在家陪伴聊天</li>
-          <li>打掃「他自己」的房間、洗「他自己」的衣服、代購代領代送</li>
-          <li>受過訓練、經過核定才能做：管路清潔、驗血糖、通便、分藥、抽痰</li>
-        </ul>
-        <p className="field-label">❌ 不能做</p>
-        <ul className="bullets">
-          <li>醫療的事：換鼻胃管、尿管、氣切管，打針，傷口換藥，自己調整藥量或決定怎麼治療（要找醫師、護理師或藥師）</li>
-          <li>全家的家事：打掃其他家人的房間、全家大掃除、照顧其他家人</li>
-          <li>照顧計畫以外的要求：借錢、代買菸酒等</li>
-        </ul>
-        <p className="small">照服員只做照顧計畫裡核定的項目。想多加服務，請找個案管理員調整。</p>
-      </div>
-    </details>
-  )
-}

@@ -59,13 +59,6 @@ export function ltcResult(a: Answers): LtcResult {
   return { tone: 'maybe', identity, need, headline: '可能可以申請，建議打 1966 請人來評估', reasons }
 }
 
-/** 部分負擔（自己要付的比例），依長期照顧服務申請及給付辦法附表五 */
-export const COPAY = {
-  low: { label: '低收入戶、中低收入戶', care: '0%（政府全額補助）', transport: '0%', aids: '0%', respite: '0%' },
-  mid: { label: '領中低收入老人生活津貼或身障生活補助', care: '5%', transport: '7%～10%', aids: '10%', respite: '5%' },
-  general: { label: '一般家庭', care: '16%', transport: '21%～30%', aids: '30%', respite: '16%' },
-} as const
-
 /* ───────────── 外籍看護 ───────────── */
 
 export interface CarerResult {
