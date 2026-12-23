@@ -1,0 +1,64 @@
+import { useEffect } from 'react'
+import { useRoute } from './router'
+import { useStore } from './store'
+import { AboutScreen } from './screens/AboutScreen'
+import { BarthelScreen } from './screens/BarthelScreen'
+import { CarerScreen } from './screens/CarerScreen'
+import { DisabilityScreen } from './screens/DisabilityScreen'
+import { HomeScreen } from './screens/HomeScreen'
+import { LtcScreen } from './screens/LtcScreen'
+import { ResourcesScreen } from './screens/ResourcesScreen'
+import { stopSpeaking } from './speech'
+
+export function App() {
+  const route = useRoute()
+  const fontSize = useStore((s) => s.fontSize)
+  const setFontSize = useStore((s) => s.setFontSize)
+
+  useEffect(() => {
+    document.documentElement.dataset.font = fontSize
+  }, [fontSize])
+
+  useEffect(() => {
+    stopSpeaking()
+    window.scrollTo({ top: 0 })
+  }, [route])
+
+  return (
+    <>
+      <header className="topbar no-print">
+        <a href="#/" className="brand">
+          <span aria-hidden="true">🌱</span> 長照申請小幫手
+        </a>
+        <button
+          type="button"
+          className="font-toggle"
+          aria-pressed={fontSize === 'xlarge'}
+          onClick={() => setFontSize(fontSize === 'large' ? 'xlarge' : 'large')}
+        >
+          {fontSize === 'large' ? '字再大一點' : '字小一點'}
+        </button>
+      </header>
+      <main id="main">
+        {route !== '/' && (
+          <a href="#/" className="home-link no-print">
+            ← 回首頁
+          </a>
+        )}
+        {route === '/' && <HomeScreen />}
+        {route === '/ltc' && <LtcScreen />}
+        {route === '/carer' && <CarerScreen />}
+        {route === '/barthel' && <BarthelScreen />}
+        {route === '/disability' && <DisabilityScreen />}
+        {route === '/resources' && <ResourcesScreen />}
+        {route === '/about' && <AboutScreen />}
+      </main>
+      <footer className="footer">
+        <p>結果僅供參考，實際以長照管理中心、勞動部及社政單位評估為準。</p>
+        <p className="no-print">
+          <a href="tel:1966">長照專線 1966</a>　·　<a href="#/resources">常用電話</a>　·　<a href="#/about">關於與隱私</a>
+        </p>
+      </footer>
+    </>
+  )
+}

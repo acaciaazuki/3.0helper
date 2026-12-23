@@ -1,0 +1,40 @@
+import type { Source } from './types'
+
+/** 所有內容最後一次對照官方資料的日期 */
+export const CHECKED_DATE = '2026年12月23日'
+
+export const SOURCES: Record<'ltc' | 'carer' | 'disability', Source[]> = {
+  ltc: [
+    { title: '衛福部長照專區（1966）：申請長照服務', url: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
+    { title: '長期照顧服務申請及給付辦法（114年6月19日修正）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059' },
+    { title: '衛福部：長照服務申請及給付辦法修正（115年起擴大對象）', url: 'https://www.mohw.gov.tw/cp-7177-82811-1.html' },
+    { title: '衛福部：長照3.0 住宿式機構補助調高', url: 'https://www.mohw.gov.tw/cp-16-87895-1.html' },
+  ],
+  carer: [
+    { title: '勞動部：八十歲免評聘看護移工 8/1 上路', url: 'https://www.mol.gov.tw/1607/1632/1633/81743/post' },
+    { title: '勞動力發展署：就業服務法第46條修正配套措施問答集（115年3月9日修）', url: 'https://fw.wda.gov.tw/wda-employer/home/download-file/2c95efb39895cb87019896c31bd10227.pdf' },
+  ],
+  disability: [
+    { title: '身心障礙者福利與服務需求評估及證明核發辦法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0050050' },
+    { title: '基隆市政府：ICF 新制身心障礙鑑定及需求評估流程', url: 'https://www.klcg.gov.tw/tw/klcg1/2797-113112.html' },
+    { title: '臺中市社會局：請領身心障礙證明', url: 'https://www.society.taichung.gov.tw/2706411/post' },
+    { title: '桃園市：身心障礙證明申請說明', url: 'https://ws.tycg.gov.tw/001/Upload/74/relfile/11870/684509/3.pdf' },
+  ],
+}
+
+export interface Phone {
+  number: string
+  dial: string
+  name: string
+  what: string
+}
+
+export const PHONES: Phone[] = [
+  { number: '1966', dial: '1966', name: '長照服務專線', what: '申請長照、問長照服務，會幫你轉到住家所在縣市的長照管理中心' },
+  { number: '1957', dial: '1957', name: '福利諮詢專線', what: '問社會福利、補助、低收入戶等問題' },
+  { number: '1955', dial: '1955', name: '勞工諮詢專線', what: '問請外籍看護（看護移工）的資格和手續' },
+  { number: '0800-507-272', dial: '0800507272', name: '家庭照顧者關懷專線', what: '照顧家人很累、需要有人聽你說或給建議' },
+  { number: '0800-474-580', dial: '0800474580', name: '失智症關懷專線', what: '家人可能失智、不知道怎麼照顧' },
+  { number: '1925', dial: '1925', name: '安心專線', what: '心情很低落、壓力大，24小時有人接' },
+  { number: '113', dial: '113', name: '保護專線', what: '家暴、老人或身障者被虐待、被疏忽' },
+]
