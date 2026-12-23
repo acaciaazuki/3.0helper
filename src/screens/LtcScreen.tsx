@@ -110,6 +110,9 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
               </li>
             </ul>
             <p className="small">實際額度依照管專員評估的等級決定。</p>
+            <a className="btn btn-secondary" href="#/cost">
+              🧮 試算政府補助和自己要付多少
+            </a>
           </Card>
 
           <Card title="自己要付多少">

@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import { CARE_GROUPS, careLimitFor, communityItems, split, sumItems, zoneOf, respiteLimit, RESPITE_ITEMS } from '../src/data/cost'
+
+describe('費用試算', () => {
+  it('額度內：一般戶自付 16%', () => {
+    // 第4級，每月洗澡8次 = 325×8 = 2600
+    const items = CARE_GROUPS[0].items
+    const total = sumItems(items, { BA07: 8 }, false)
+    expect(total).toBe(2600)
+    const s = split(total, careLimitFor(4, false), 0.16)
+    expect(s).toMatchObject({ copay: 416, gov: 2184, over: 0, pay: 416 })
+  })
+  it('超過額度：超過的全額自費', () => {
+    const s = split(20000, 18580, 0.16)
+    expect(s.copay).toBe(Math.floor(18580 * 0.16))
+    expect(s.over).toBe(1420)
+    expect(s.pay).toBe(Math.floor(18580 * 0.16) + 1420)
+  })
+  it('低收入戶自付 0', () => {
+    expect(split(5000, 10020, 0).pay).toBe(0)
+  })
+  it('外籍看護家庭只有 30% 額度', () => {
+    expect(careLimitFor(8, true)).toBe(Math.floor(36180 * 0.3))
+  })
+  it('日照價格依等級', () => {
+    expect(communityItems(2)[0]).toMatchObject({ code: 'BB01', price: 675 })
+    expect(communityItems(8)[0]).toMatchObject({ code: 'BB13', price: 1285 })
+    expect(communityItems(8)[1]).toMatchObject({ code: 'BB14', price: 645 })
+    expect(communityItems(5)[2]).toMatchObject({ code: 'BC07', price: 880 })
+  })
+  it('原民區或離島用較高價格', () => {
+    expect(sumItems(RESPITE_ITEMS, { GA09: 2 }, true)).toBe(1850)
+  })
+  it('喘息額度與交通分區', () => {
+    expect(respiteLimit(6)).toBe(32340)
+    expect(respiteLimit(7)).toBe(48510)
+    expect(zoneOf('臺北市', false)).toBe(1)
+    expect(zoneOf('高雄市', false)).toBe(3)
+    expect(zoneOf('高雄市', true)).toBe(4)
+    expect(zoneOf('花蓮縣', false)).toBe(4)
+    expect(zoneOf('彰化縣', true)).toBe(2)
+  })
+})

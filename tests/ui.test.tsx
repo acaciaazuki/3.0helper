@@ -81,3 +81,27 @@ describe('畫面', () => {
     expect(screen.getAllByRole('link').some((l) => l.getAttribute('href') === 'tel:1966')).toBe(true)
   })
 })
+
+describe('費用試算畫面', () => {
+  it('加洗澡次數會算出補助和自付', async () => {
+    useStore.getState().resetCost()
+    await goto('#/cost')
+    render(<App />)
+    // 第4級（預設）、一般家庭（預設）；洗澡 +1 兩次
+    const bath = screen.getByText('協助洗澡、洗頭').closest('li')!
+    const plus = bath.querySelector('button[aria-label="增加"]')!
+    fireEvent.click(plus)
+    fireEvent.click(plus)
+    // 650 × 16% = 104
+    expect(screen.getAllByText('104 元').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('546 元').length).toBeGreaterThan(0)
+  })
+  it('有外籍看護時不列居家服務', async () => {
+    useStore.getState().resetCost()
+    useStore.getState().setCost({ foreignCarer: true })
+    await goto('#/cost')
+    render(<App />)
+    expect(screen.queryByText('協助洗澡、洗頭')).toBeNull()
+    expect(screen.getByText(/日間照顧中心（全天）/)).toBeTruthy()
+  })
+})

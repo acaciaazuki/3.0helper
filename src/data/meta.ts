@@ -3,7 +3,7 @@ import type { Source } from './types'
 /** 所有內容最後一次對照官方資料的日期 */
 export const CHECKED_DATE = '2026年12月23日'
 
-export const SOURCES: Record<'ltc' | 'carer' | 'disability', Source[]> = {
+export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost', Source[]> = {
   ltc: [
     { title: '衛福部長照專區（1966）：申請長照服務', url: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
     { title: '長期照顧服務申請及給付辦法（114年6月19日修正）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059' },
@@ -13,6 +13,11 @@ export const SOURCES: Record<'ltc' | 'carer' | 'disability', Source[]> = {
   carer: [
     { title: '勞動部：八十歲免評聘看護移工 8/1 上路', url: 'https://www.mol.gov.tw/1607/1632/1633/81743/post' },
     { title: '勞動力發展署：就業服務法第46條修正配套措施問答集（115年3月9日修）', url: 'https://fw.wda.gov.tw/wda-employer/home/download-file/2c95efb39895cb87019896c31bd10227.pdf' },
+  ],
+  cost: [
+    { title: '長期照顧服務申請及給付辦法（附表二額度、附表三交通分區、附表四價格、附表五自付比例）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059' },
+    { title: '衛福部：長期照顧服務申請及給付辦法修正條文及附表', url: 'https://www.mohw.gov.tw/dl-95450-0fdec091-da73-42eb-9828-b897fac2a165.html' },
+    { title: '衛福部長照專區（1966）：申請長照服務', url: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
   ],
   disability: [
     { title: '身心障礙者福利與服務需求評估及證明核發辦法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=D0050050' },

@@ -2,6 +2,7 @@ import { CallButton } from '../components/ui'
 
 const TILES = [
   { href: '#/ltc', icon: '🏠', title: '我可以申請長照服務嗎？', sub: '長照 3.0：到家照顧、日照、交通接送、輔具、喘息' },
+  { href: '#/cost', icon: '🧮', title: '長照服務要付多少錢？', sub: '洗澡、備餐、日照、交通接送、喘息的補助和自付額試算' },
   { href: '#/carer', icon: '🤝', title: '我可以請外籍看護嗎？', sub: '巴氏量表要不要做、怎麼申請' },
   { href: '#/disability', icon: '📄', title: '我可以申請身心障礙證明嗎？', sub: '資格、流程、要帶什麼' },
   { href: '#/resources', icon: '☎️', title: '常用電話和資源', sub: '專線電話、找附近的長照單位' },

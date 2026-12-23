@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import { FLOWS, answeredPath, prune } from './data/flows'
 import type { AnswerValue, Answers, FlowId } from './data/types'
+import type { Income, Level } from './data/cost'
 
 /** 網頁版把答案存在這台裝置的 IndexedDB，不會傳到任何伺服器 */
 const idbStorage: StateStorage = {
@@ -13,9 +14,41 @@ const idbStorage: StateStorage = {
 
 export type FontSize = 'large' | 'xlarge'
 
+/** 費用試算的輸入 */
+export interface CostInput {
+  level: Level
+  income?: Income
+  remote: boolean
+  foreignCarer?: boolean
+  county: string
+  remoteTown: boolean
+  tripPrice: number
+  trips: number
+  aids: number
+  /** 照顧及專業服務：每月次數 */
+  care: Record<string, number>
+  /** 喘息服務：每年次數 */
+  respite: Record<string, number>
+}
+
+export const defaultCost = (): CostInput => ({
+  level: 4,
+  remote: false,
+  county: '',
+  remoteTown: false,
+  tripPrice: 0,
+  trips: 0,
+  aids: 0,
+  care: {},
+  respite: {},
+})
+
 interface State {
   fontSize: FontSize
   answers: Record<FlowId, Answers>
+  cost: CostInput
+  setCost: (patch: Partial<CostInput>) => void
+  resetCost: () => void
   setFontSize: (s: FontSize) => void
   answer: (flow: FlowId, id: string, value: AnswerValue) => void
   back: (flow: FlowId) => void
@@ -30,6 +63,9 @@ export const useStore = create<State>()(
     (setState) => ({
       fontSize: 'large',
       answers: empty(),
+      cost: defaultCost(),
+      setCost: (patch) => setState((s) => ({ cost: { ...s.cost, ...patch } })),
+      resetCost: () => setState({ cost: defaultCost() }),
       setFontSize: (fontSize) => setState({ fontSize }),
       answer: (flow, id, value) =>
         setState((s) => ({
@@ -46,13 +82,17 @@ export const useStore = create<State>()(
           return { answers: { ...s.answers, [flow]: rest } }
         }),
       reset: (flow) => setState((s) => ({ answers: { ...s.answers, [flow]: {} } })),
-      clearAll: () => setState({ answers: empty() }),
+      clearAll: () => setState({ answers: empty(), cost: defaultCost() }),
     }),
     {
       name: 'ltc-helper',
       version: 1,
       storage: createJSONStorage(() => idbStorage),
-      partialize: (s) => ({ fontSize: s.fontSize, answers: s.answers }),
+      partialize: (s) => ({ fontSize: s.fontSize, answers: s.answers, cost: s.cost }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>
+        return { ...current, ...p, cost: { ...defaultCost(), ...p.cost } }
+      },
     },
   ),
 )
