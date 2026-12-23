@@ -56,3 +56,13 @@ describe('照顧組合清單', () => {
     expect(availableAt(bus, 5)).toBe(true)
   })
 })
+
+describe('居服員服務清單', () => {
+  it('使用者列的代碼都有', async () => {
+    const { CARE_GROUPS } = await import('../src/data/cost')
+    const shown = new Set(CARE_GROUPS.flatMap((g) => g.items).map((x) => x.displayCode ?? x.code))
+    for (const c of ['BA01', 'BA02', 'BA03', 'BA04', 'BA05', 'BA07', 'BA09', 'BA09a', 'BA10', 'BA11', 'BA12', 'BA13', 'BA14', 'BA15', 'BA16', 'BA17a', 'BA17b', 'BA17c', 'BA17d1', 'BA17d2', 'BA17e', 'BA18', 'BA20', 'BA22', 'BA23', 'BA24']) {
+      expect(shown.has(c), c).toBe(true)
+    }
+  })
+})

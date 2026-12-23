@@ -741,3 +741,33 @@ details.items summary {
 details.items[open] summary {
   border-bottom: 1px solid var(--line);
 }
+.item-code {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: #f1efe8;
+  border-radius: 6px;
+  padding: 0.05rem 0.4rem;
+  white-space: nowrap;
+}
+details.rules {
+  background: #f8faf6;
+}
+.rules-body {
+  padding: 0.4rem 0 0.6rem;
+}
+.item-code {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: #f1efe8;
+  border-radius: 6px;
+  padding: 0.05rem 0.4rem;
+  white-space: nowrap;
+}
+details.rules {
+  background: #f8faf6;
+}
+.rules-body {
+  padding: 0.4rem 0 0.6rem;
+}
