@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../src/App'
 import { BARTHEL_ITEMS } from '../src/data/flows'
@@ -387,6 +387,8 @@ describe('依長照等級找服務', () => {
     await open('7')
     fireEvent.click(screen.getAllByText(/算算看/)[0])
     expect(useStore.getState().cost.level).toBe(7)
+    // 連結換頁會晚一點才發生，等它換完，才不會影響下一個測試
+    await waitFor(() => expect(window.location.hash).toBe('#/cost'))
   })
 })
 
