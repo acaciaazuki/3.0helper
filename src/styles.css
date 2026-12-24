@@ -1837,3 +1837,16 @@ details.items {
     display: block;
   }
 }
+@media (max-width: 379px) {
+  .cost .more-services,
+  .cost .more-services details.items {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+  .cost .item-row .stepper {
+    gap: 0.2rem;
+  }
+  .cost .item-row .stepper button {
+    width: 50px;
+  }
+}
