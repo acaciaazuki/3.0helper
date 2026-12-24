@@ -33,6 +33,18 @@ describe('畫面', () => {
     expect(screen.queryByText('巴氏量表自我檢查')).toBeNull()
   })
 
+  it('首頁和電話頁最下面不重複放電話連結，其他頁才放', async () => {
+    const footerLinks = () => Array.from(document.querySelectorAll('.footer-links a')).map((a) => a.getAttribute('href'))
+    for (const [hash, shown] of [['#/', false], ['#/resources', false], ['#/apply', true]] as const) {
+      await goto(hash)
+      render(<App />)
+      expect(footerLinks().includes('#/resources')).toBe(shown)
+      expect(footerLinks().includes('tel:1966')).toBe(shown)
+      expect(footerLinks()).toContain('#/about')
+      cleanup()
+    }
+  })
+
   it('答到一半回首頁，可以接著回答或從頭來', async () => {
     useStore.getState().answer('ltc', 'age65', 'yes')
     await goto('#/')

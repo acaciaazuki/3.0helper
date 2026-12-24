@@ -469,6 +469,17 @@ main {
   text-align: center;
   border-top: 1px solid var(--line);
 }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 1.6rem;
+}
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
 
 @media (min-width: 640px) {
   .result-actions {

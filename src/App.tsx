@@ -78,9 +78,17 @@ export function App() {
       </main>
       <footer className="footer">
         <p>結果僅供參考，實際以長照管理中心、勞動部及社政單位評估為準。</p>
-        <p className="no-print">
-          <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>　·　<a href="#/resources">常用電話</a>　·　<a href="#/about">關於與隱私</a>　·　<a href="mailto:acacia.qiqi@gmail.com">回報錯誤</a>
-        </p>
+        <nav className="footer-links no-print" aria-label="網頁最下面的連結">
+          {/* 首頁和電話頁本身就有這兩項，不重複放 */}
+          {route !== '/' && route !== '/resources' && (
+            <>
+              <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>
+              <a href="#/resources">常用電話和補助</a>
+            </>
+          )}
+          <a href="#/about">關於與隱私</a>
+          <a href="mailto:acacia.qiqi@gmail.com">回報錯誤</a>
+        </nav>
         <VisitCounter />
         <p className="license-line">
           本站文字採用{' '}
