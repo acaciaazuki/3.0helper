@@ -21,7 +21,7 @@ export function SummaryScreen() {
   const answeredAnything = identity.length > 0 || needs.length > 0
 
   return (
-    <div className="summary">
+    <div className="cheat-sheet">
       <h1 className="page-title">我的長照申請小抄</h1>
       <p className="intro no-print">打 1966（前 5 分鐘免費）的時候看著講，也可以印出來，或用手機拍下來傳給家人。</p>
 
