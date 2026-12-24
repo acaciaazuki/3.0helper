@@ -168,6 +168,7 @@ describe('費用試算畫面', () => {
     expect(screen.getAllByText('546 元').length).toBeGreaterThan(0)
   })
   it('一次只看一種服務，從算算看進來會打開那一種', async () => {
+    Element.prototype.scrollIntoView = () => {} // 測試環境沒有這個功能
     useStore.getState().resetCost()
     await goto('#/services')
     render(<App />)
