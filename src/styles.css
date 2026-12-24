@@ -1859,7 +1859,36 @@ details.items {
   line-height: 1.4;
 }
 .pay-table {
-  font-size: min(0.95rem, 4.6vw);
+  font-size: clamp(16px, 4.6vw, 0.95rem);
+}
+@media (max-width: 379px) {
+  .pay-table th,
+  .pay-table td {
+    padding: 0.4rem 0.2rem;
+  }
+  .pay-table th {
+    word-break: break-all;
+  }
+  .seg-7,
+  .level-seg {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .seg-7 button,
+  .level-seg button {
+    padding-left: 0.1rem;
+    padding-right: 0.1rem;
+  }
+  .phone-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phone-card {
+    gap: 0.5rem;
+    padding: 14px 12px;
+  }
+  .phone-card .phone-number {
+    font-size: min(1.15rem, 6.4vw);
+  }
 }
 .free-tag {
   display: inline-block;
