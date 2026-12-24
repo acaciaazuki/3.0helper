@@ -1377,3 +1377,151 @@ details.items {
   font-weight: 700;
   word-break: break-all;
 }
+
+/* ───────── 結果頁按鈕、修改答案、我的紀錄 ───────── */
+.result-buttons {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1.4rem 0 1rem;
+}
+.result-buttons .btn {
+  margin: 0;
+}
+.btn svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.btn.is-saved:disabled {
+  opacity: 1;
+  cursor: default;
+  background: var(--good-bg);
+  border-color: var(--good-line);
+}
+.saved-hint {
+  margin: 0 0 1rem;
+}
+.saved-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-weight: 800;
+  color: #7a5600;
+  text-underline-offset: 4px;
+}
+.saved-link svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.chosen-note {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.answers-yesno .btn:has(.chosen-note),
+.answers-choice .btn:has(.chosen-note) {
+  outline: 4px solid #f5c48a;
+  outline-offset: 2px;
+}
+.answers-yesno .btn:has(.chosen-note) {
+  flex-direction: column;
+  gap: 0;
+}
+.edited-note {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1.1rem;
+  background: var(--good-bg);
+  border: 2px solid var(--good-line);
+  border-radius: var(--radius);
+}
+.edited-note p {
+  margin: 0;
+  font-weight: 700;
+}
+.answer-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.answer-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 72px;
+  padding: 0.8rem 1.1rem;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.answer-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.answer-row-text strong {
+  font-size: 1.15rem;
+  color: var(--primary-dark);
+}
+.answer-row-edit {
+  flex: none;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+}
+.saved-headline {
+  margin: 0.2rem 0;
+  font-size: 1.2rem;
+  line-height: 1.4;
+  color: var(--primary-dark);
+}
+.saved-buttons {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.7rem;
+  margin-top: 0.6rem;
+}
+.saved-buttons .btn {
+  margin: 0;
+}
+.btn-delete {
+  background: #fff;
+  color: var(--call);
+  border-color: var(--call);
+}
+.empty-box {
+  padding: 1.2rem;
+  text-align: center;
+  color: var(--muted);
+  background: var(--card);
+  border: 2px dashed var(--line);
+  border-radius: var(--radius);
+}
+@media (hover: hover) {
+  .answer-row:hover {
+    border-color: var(--primary);
+  }
+}
+@media (min-width: 640px) {
+  .result-buttons {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .result-buttons .btn {
+    grid-column: span 2;
+  }
+  .result-buttons .btn:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}

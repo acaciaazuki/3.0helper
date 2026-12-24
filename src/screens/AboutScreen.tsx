@@ -24,7 +24,7 @@ export function AboutScreen() {
       <Card title="隱私權說明">
         <ul className="bullets">
           <li>
-            <strong>你回答的內容</strong>只存在你這台手機或電腦的瀏覽器裡，不會傳到網站，也不用登入、不用填姓名。
+            <strong>你回答的內容和存下來的結果</strong>只存在你這台手機或電腦的瀏覽器裡，不會傳到網站，也不用登入、不用填姓名。
           </li>
           <li>
             <strong>瀏覽人次</strong>：網站下方的數字只記「總共被看了幾次」，不記你是誰，不記電話、地址，也不用 cookie。
@@ -47,10 +47,10 @@ export function AboutScreen() {
           className="btn btn-secondary"
           onClick={() => {
             clearAll()
-            alert('已經清除這台裝置上的所有答案。')
+            alert('已經清除這台裝置上的所有答案和存下來的結果。')
           }}
         >
-          🗑️ 清除我所有的答案
+          🗑️ 清除所有答案和存下來的結果
         </button>
       </Card>
 

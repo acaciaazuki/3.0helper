@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
-import { CallButton, Card, ResultActions, Sources, Steps, Verdict } from '../components/ui'
+import { CallButton, Card, Sources, Steps, Verdict } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { carerResult } from '../data/results'
 import type { Answers } from '../data/types'
@@ -15,12 +16,12 @@ export function CarerScreen() {
           回答幾個問題，看看你需不需要做、要怎麼申請。
         </p>
       }
-      renderResult={(a, restart) => <CarerResultView a={a} restart={restart} />}
+      renderResult={(a, actions) => <CarerResultView a={a} actions={actions} />}
     />
   )
 }
 
-function CarerResultView({ a, restart }: { a: Answers; restart: () => void }) {
+function CarerResultView({ a, actions }: { a: Answers; actions: ReactNode }) {
   const r = carerResult(a)
 
   return (
@@ -109,7 +110,7 @@ function CarerResultView({ a, restart }: { a: Answers; restart: () => void }) {
         <p className="small">也可以請合法的人力仲介幫忙辦，仲介會收費，簽約前請先問清楚費用。</p>
       </Card>
 
-      <ResultActions onRestart={restart} />
+      {actions}
       <Sources list={SOURCES.carer} />
     </>
   )
