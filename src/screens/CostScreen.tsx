@@ -572,7 +572,7 @@ function SplitBox({ s, rate, limit, period, mixed }: { s: Split; rate: number; l
   if (s.total === 0) {
     return (
       <p className="split-empty" aria-live="polite">
-        選好以後，這裡會算出{period}自己要付多少。
+        選好以後，這裡會算出{/^\d/.test(period) ? ` ${period}` : period}自己要付多少。
       </p>
     )
   }

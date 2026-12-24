@@ -1736,10 +1736,12 @@ details.items {
   color: var(--primary-dark);
   cursor: pointer;
 }
+details.items > summary::before,
 .fold > summary::before {
   content: '＋';
   margin-right: 0.5rem;
 }
+details.items[open] > summary::before,
 .fold[open] > summary::before {
   content: '−';
 }
