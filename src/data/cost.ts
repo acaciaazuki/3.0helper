@@ -51,10 +51,26 @@ export const TRANSPORT_RATE: Record<Zone, Record<Income, number>> = {
   4: { low: 0, mid: 0.07, general: 0.21 },
 }
 
+/** 輔具和居家無障礙的自付比例；標「免部分負擔」的輔具不算 */
+export const AIDS_RATE: Record<Income, number> = { low: 0, mid: 0.1, general: 0.3 }
+
+/** 長照身分別（給付辦法第 14 條） */
 export const INCOME_LABEL: Record<Income, string> = {
-  low: '低收入戶、中低收入戶',
-  mid: '領中低收入老人生活津貼或身障生活補助',
+  low: '第一類',
+  mid: '第二類',
+  general: '第三類',
+}
+export const INCOME_SHORT: Record<Income, string> = {
+  low: '低收入戶、中低收入戶等',
+  mid: '領部分津貼或補助的人',
   general: '一般家庭',
+}
+/** 中低收入老人生活津貼每月金額（115 年 7 月起）：第一款屬於第一類，第二款屬於第二類 */
+export const OLD_AGE_ALLOWANCE = { first: 10286, second: 5142 } as const
+export const INCOME_WHO: Record<Income, string> = {
+  low: `有列冊的低收入戶、中低收入戶，或符合「中低收入老人生活津貼」每月 ${OLD_AGE_ALLOWANCE.first.toLocaleString('zh-TW')} 元那一級的人`,
+  mid: `不是第一類，但符合「中低收入老人生活津貼」每月 ${OLD_AGE_ALLOWANCE.second.toLocaleString('zh-TW')} 元那一級，或符合「身心障礙者生活補助」資格的人`,
+  general: '前兩類以外的人',
 }
 
 export interface Item {
@@ -68,10 +84,16 @@ export interface Item {
   price: number
   /** 原住民族地區或離島價格 */
   priceRemote: number
-  /** 是否屬於居家照顧服務（請外籍看護的家庭不能用） */
+  /** 請外籍看護的家庭不能用的居家照顧服務（到宅沐浴車例外，可以用） */
   homeCare?: boolean
   /** 畫面上顯示的代碼（沒有就用 code） */
   displayCode?: string
+  /** 額度內不用付部分負擔的輔具 */
+  free?: boolean
+  /** 第二組（智慧科技輔具）也能用的項目 */
+  group2?: boolean
+  /** 居家無障礙（第二組 3 年最多 2 萬） */
+  home?: boolean
   /** 最低長照等級 */
   minLevel?: Level
 }
@@ -126,8 +148,8 @@ export const CARE_GROUPS: ServiceGroup[] = [
       { code: 'BA17b', name: '抽痰（口腔）', desc: '口腔內分泌物抽吸，每天最多 3 次', unit: '次', price: 65, priceRemote: 80, homeCare: true },
       { code: 'BA17d2', name: '甘油球通便', desc: '每週最多 3 次', unit: '次', price: 50, priceRemote: 60, homeCare: true },
       { code: 'BA08', name: '足部照護', desc: '限糖尿病患者，照護腳趾甲和腳部皮膚', unit: '次', price: 500, priceRemote: 600, homeCare: true },
-      { code: 'BA09', name: '到宅沐浴車', desc: '沐浴車開到家裡洗澡，限第 5 級以上', unit: '次', price: 2200, priceRemote: 2640, homeCare: true, minLevel: 5 },
-      { code: 'BA09a', name: '到宅沐浴車（有管路或用呼吸器）', desc: '有護理師同行，限第 5 級以上', unit: '次', price: 2500, priceRemote: 3000, homeCare: true, minLevel: 5 },
+      { code: 'BA09', name: '到宅沐浴車', desc: '沐浴車開到家裡洗澡，限第 5 級以上', unit: '次', price: 2200, priceRemote: 2640, minLevel: 5 },
+      { code: 'BA09a', name: '到宅沐浴車（有管路或用呼吸器）', desc: '有護理師同行，限第 5 級以上', unit: '次', price: 2500, priceRemote: 3000, minLevel: 5 },
     ],
   },
   {
@@ -136,10 +158,10 @@ export const CARE_GROUPS: ServiceGroup[] = [
     items: [
       { code: 'CA07', name: '居家復能', desc: '治療師到家教他自己做日常生活的事，3 次算一組', unit: '組（3 次）', price: 4500, priceRemote: 5400 },
       { code: 'CB01a', name: '營養照護', desc: '營養師到家指導飲食，3 次算一組', unit: '組（3 次）', price: 4500, priceRemote: 5400 },
-      { code: 'CB02', name: '進食與吞嚥照護', desc: '容易嗆到、吞嚥困難時的訓練和指導', unit: '組', price: 9000, priceRemote: 10800 },
+      { code: 'CB02', name: '進食與吞嚥照護', desc: '容易嗆到、吞嚥困難時的訓練和指導，6 次算一組', unit: '組（6 次）', price: 9000, priceRemote: 10800 },
       { code: 'CB03', name: '困擾行為照護', desc: '失智或情緒行為問題的評估和照顧指導，3 次算一組', unit: '組（3 次）', price: 4500, priceRemote: 5400 },
-      { code: 'CB04', name: '臥床或長期活動受限照護', desc: '長期臥床者的照顧指導', unit: '組', price: 9000, priceRemote: 10800 },
-      { code: 'CD02', name: '居家護理指導', desc: '護理師到家指導照顧技巧', unit: '組', price: 6000, priceRemote: 7200 },
+      { code: 'CB04', name: '臥床或長期活動受限照護', desc: '長期臥床者的照顧指導，6 次算一組', unit: '組（6 次）', price: 9000, priceRemote: 10800 },
+      { code: 'CD02', name: '居家護理指導', desc: '護理師到家指導照顧技巧，3 次指導加 1 次評值算一組', unit: '組', price: 6000, priceRemote: 7200 },
       { code: 'CC01', name: '居家環境安全規劃', desc: '評估家裡哪裡容易跌倒、怎麼改無障礙，2 次算一組', unit: '組（2 次）', price: 2000, priceRemote: 2400 },
       { code: 'CA08', name: '個別化服務計畫', desc: '特定對象的生活自理和社會參與訓練，4 次算一組', unit: '組（4 次）', price: 6000, priceRemote: 7200 },
     ],
@@ -168,6 +190,15 @@ const FAMILYCARE_FULL: Record<Level, [number, number]> = {
   7: [980, 1180],
   8: [1040, 1250],
 }
+const FAMILYCARE_HALF: Record<Level, [number, number]> = {
+  2: [315, 375],
+  3: [380, 460],
+  4: [395, 475],
+  5: [440, 530],
+  6: [480, 580],
+  7: [490, 590],
+  8: [520, 625],
+}
 const DAYCARE_HALF: Record<Level, [number, number]> = {
   2: [340, 405],
   3: [420, 505],
@@ -184,20 +215,155 @@ export function communityItems(level: Level): Item[] {
     { code: `BB${String(t * 2 - 1).padStart(2, '0')}`, name: '日間照顧中心（全天）', desc: '白天到日照中心，晚上回家', unit: '天', price: DAYCARE_FULL[level][0], priceRemote: DAYCARE_FULL[level][1] },
     { code: `BB${String(t * 2).padStart(2, '0')}`, name: '日間照顧中心（半天）', desc: '上午或下午到日照中心', unit: '半天', price: DAYCARE_HALF[level][0], priceRemote: DAYCARE_HALF[level][1] },
     { code: `BC${String(t * 2 - 1).padStart(2, '0')}`, name: '家庭托顧（全天）', desc: '白天到照顧服務員的家裡被照顧', unit: '天', price: FAMILYCARE_FULL[level][0], priceRemote: FAMILYCARE_FULL[level][1] },
+    { code: `BC${String(t * 2).padStart(2, '0')}`, name: '家庭托顧（半天）', desc: '上午或下午到照顧服務員的家裡', unit: '半天', price: FAMILYCARE_HALF[level][0], priceRemote: FAMILYCARE_HALF[level][1] },
     { code: 'BD01', name: '在日照或家托洗澡', desc: '在日照中心或家托的浴室協助洗澡', unit: '次', price: 200, priceRemote: 240 },
     { code: 'BD02', name: '在日照或家托吃晚餐', desc: '準備晚餐、協助吃飯和飯後清潔口腔', unit: '次', price: 150, priceRemote: 180 },
-    { code: 'BD03', name: '日照的交通接送', desc: '日照中心或家托的接送，單程算一趟', unit: '趟', price: 115, priceRemote: 140 },
+    { code: 'BD03', name: '日照的交通接送', desc: '日照中心或家托的接送，單程算一趟；離家超過 10 公里的部分要自己付', unit: '趟', price: 115, priceRemote: 140 },
   ]
 }
 
 /** 喘息服務（附表四） */
 export const RESPITE_ITEMS: Item[] = [
-  { code: 'GA09', name: '居家喘息', desc: '請照服員到家代班，讓家人休息，每 2 小時算一次', unit: '2 小時', price: 770, priceRemote: 925 },
+  { code: 'GA09', name: '居家喘息', desc: '請照服員到家代班，讓家人休息，每 2 小時算一次，一天最多 10 小時', unit: '2 小時', price: 770, priceRemote: 925 },
   { code: 'GA03', name: '日照中心喘息（全天）', desc: '白天送到日照中心', unit: '天', price: 1250, priceRemote: 1500 },
+  { code: 'GA04', name: '日照中心喘息（半天）', desc: '上午或下午送到日照中心', unit: '半天', price: 625, priceRemote: 750 },
   { code: 'GA05', name: '住進機構喘息', desc: '短暫住進長照機構，24 小時算一天', unit: '天', price: 2310, priceRemote: 2775 },
   { code: 'GA06', name: '小規模多機能夜間喘息', desc: '晚上住在小規模多機能服務中心', unit: '晚', price: 2000, priceRemote: 2400 },
   { code: 'GA07', name: '巷弄長照站喘息', desc: '到社區的巷弄長照站，每小時算一次', unit: '小時', price: 170, priceRemote: 205 },
 ]
+
+/**
+ * 輔具和居家無障礙（附表四 E、F 碼）。價格是補助上限，原住民族地區和離島相同。
+ * free：附表四寫「本組合免部分負擔」；照顧床（EH01–EH03）沒有寫，所以要付部分負擔。
+ */
+export const AIDS_GROUPS: ServiceGroup[] = [
+  {
+    id: 'walk',
+    title: '走路和輪椅',
+    items: [
+      { code: 'EB01', name: '單支拐杖（不鏽鋼）', desc: '最少用 5 年才能再申請', unit: '件', price: 1000, priceRemote: 1000, group2: true },
+      { code: 'EB02', name: '單支拐杖（鋁製）', desc: '最少用 3 年才能再申請', unit: '件', price: 500, priceRemote: 500, group2: true },
+      { code: 'EB03', name: '助行器', desc: '最少用 3 年才能再申請', unit: '件', price: 800, priceRemote: 800, group2: true },
+      { code: 'EB04', name: '帶輪型助步車（助行椅）', desc: '最少用 3 年才能再申請', unit: '件', price: 3000, priceRemote: 3000 },
+      { code: 'EB04r', displayCode: 'EB04', name: '帶輪型助步車（助行椅）：用租的', desc: '按月算租金', unit: '月', price: 300, priceRemote: 300 },
+      { code: 'EC01', name: '輪椅 A 款（一般）', desc: '最少用 3 年才能再申請', unit: '件', price: 3500, priceRemote: 3500 },
+      { code: 'EC02', name: '輪椅 B 款（輕量）', desc: '最少用 3 年才能再申請', unit: '件', price: 4000, priceRemote: 4000 },
+      { code: 'EC02r', displayCode: 'EC02', name: '輪椅 B 款（輕量）：用租的', desc: '按月算租金', unit: '月', price: 450, priceRemote: 450 },
+      { code: 'EC11', name: '電動輪椅', desc: '只能用租的，按月算', unit: '月', price: 2500, priceRemote: 2500 },
+      { code: 'EC12', name: '電動代步車', desc: '只能用租的，按月算', unit: '月', price: 1200, priceRemote: 1200 },
+      { code: 'EH04', name: '爬梯機（單趟）', desc: '上樓或下樓算一趟', unit: '趟', price: 700, priceRemote: 700 },
+      { code: 'EH05', name: '爬梯機（整個月）', desc: '只能用租的，按月算', unit: '月', price: 4000, priceRemote: 4000 },
+    ],
+  },
+  {
+    id: 'chair',
+    title: '訂製輪椅、輪椅附加功能、擺位系統',
+    items: [
+      { code: 'EC03', name: '輪椅 C 款（量身訂製）', desc: '最少用 3 年才能再申請', unit: '件', price: 9000, priceRemote: 9000, free: true },
+      { code: 'EC04', name: '輪椅附加功能 A 款（方便移位）', desc: '最少用 3 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, free: true },
+      { code: 'EC04r', displayCode: 'EC04', name: '輪椅附加功能 A 款（方便移位）：用租的', desc: '按月算租金', unit: '月', price: 150, priceRemote: 150, free: true },
+      { code: 'EC05', name: '輪椅附加功能 B 款（可以仰躺）', desc: '最少用 3 年才能再申請', unit: '件', price: 2000, priceRemote: 2000, free: true },
+      { code: 'EC05r', displayCode: 'EC05', name: '輪椅附加功能 B 款（可以仰躺）：用租的', desc: '按月算租金', unit: '月', price: 150, priceRemote: 150, free: true },
+      { code: 'EC06', name: '輪椅附加功能 C 款（空中傾倒）', desc: '最少用 3 年才能再申請', unit: '件', price: 4000, priceRemote: 4000, free: true },
+      { code: 'EC06r', displayCode: 'EC06', name: '輪椅附加功能 C 款（空中傾倒）：用租的', desc: '按月算租金', unit: '月', price: 150, priceRemote: 150, free: true },
+      { code: 'EC07', name: '擺位系統 A 款（平面背靠）', desc: '最少用 3 年才能再申請', unit: '件', price: 1000, priceRemote: 1000, free: true },
+      { code: 'EC08', name: '擺位系統 B 款（曲面背靠）', desc: '最少用 3 年才能再申請', unit: '件', price: 6000, priceRemote: 6000, free: true },
+      { code: 'EC09', name: '擺位系統 C 款（身體側邊支撐）', desc: '最少用 3 年才能再申請', unit: '件', price: 3000, priceRemote: 3000, free: true },
+      { code: 'EC10', name: '擺位系統 D 款（頭靠）', desc: '最少用 3 年才能再申請', unit: '件', price: 2500, priceRemote: 2500, free: true },
+    ],
+  },
+  {
+    id: 'press',
+    title: '氣墊床和輪椅座墊',
+    items: [
+      { code: 'EG01', name: '氣墊床 A 款', desc: '最少用 3 年才能再申請', unit: '件', price: 8000, priceRemote: 8000, free: true },
+      { code: 'EG01r', displayCode: 'EG01', name: '氣墊床 A 款：用租的', desc: '按月算租金', unit: '月', price: 300, priceRemote: 300, free: true },
+      { code: 'EG02', name: '氣墊床 B 款', desc: '最少用 3 年才能再申請', unit: '件', price: 12000, priceRemote: 12000, free: true },
+      { code: 'EG02r', displayCode: 'EG02', name: '氣墊床 B 款：用租的', desc: '按月算租金', unit: '月', price: 500, priceRemote: 500, free: true },
+      { code: 'EG03', name: '輪椅座墊 A 款（塑膠氣囊）', desc: '最少用 2 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, free: true },
+      { code: 'EG04', name: '輪椅座墊 B 款（橡膠氣囊）', desc: '最少用 2 年才能再申請', unit: '件', price: 10000, priceRemote: 10000, free: true },
+      { code: 'EG05', name: '輪椅座墊 C 款（液態凝膠）', desc: '最少用 2 年才能再申請', unit: '件', price: 10000, priceRemote: 10000, free: true },
+      { code: 'EG06', name: '輪椅座墊 D 款（固態凝膠）', desc: '最少用 5 年才能再申請', unit: '件', price: 8000, priceRemote: 8000, free: true },
+      { code: 'EG07', name: '輪椅座墊 E 款（填充式氣囊）', desc: '最少用 5 年才能再申請', unit: '件', price: 8000, priceRemote: 8000, free: true },
+      { code: 'EG08', name: '輪椅座墊 F 款（交替充氣）', desc: '最少用 3 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, free: true },
+      { code: 'EG09', name: '輪椅座墊 G 款（量身製作）', desc: '最少用 3 年才能再申請', unit: '件', price: 10000, priceRemote: 10000, free: true },
+    ],
+  },
+  {
+    id: 'bed',
+    title: '照顧床和移位',
+    items: [
+      { code: 'EH01', name: '居家用照顧床', desc: '最少用 5 年才能再申請', unit: '件', price: 8000, priceRemote: 8000 },
+      { code: 'EH01r', displayCode: 'EH01', name: '居家用照顧床：用租的', desc: '按月算租金', unit: '月', price: 1000, priceRemote: 1000 },
+      { code: 'EH02', name: '照顧床附加功能 A 款（床面升降）', desc: '最少用 5 年才能再申請', unit: '件', price: 5000, priceRemote: 5000 },
+      { code: 'EH02r', displayCode: 'EH02', name: '照顧床附加功能 A 款（床面升降）：用租的', desc: '按月算租金', unit: '月', price: 200, priceRemote: 200 },
+      { code: 'EH03', name: '照顧床附加功能 B 款（電動）', desc: '最少用 5 年才能再申請', unit: '件', price: 5000, priceRemote: 5000 },
+      { code: 'EH03r', displayCode: 'EH03', name: '照顧床附加功能 B 款（電動）：用租的', desc: '按月算租金', unit: '月', price: 500, priceRemote: 500 },
+      { code: 'ED01', name: '移位腰帶', desc: '最少用 3 年才能再申請', unit: '件', price: 1500, priceRemote: 1500 },
+      { code: 'ED02', name: '移位板', desc: '最少用 5 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+      { code: 'ED03', name: '人力移位吊帶', desc: '最少用 3 年才能再申請', unit: '件', price: 4000, priceRemote: 4000 },
+      { code: 'ED04', name: '移位滑墊 A 款', desc: '最少用 5 年才能再申請', unit: '件', price: 3000, priceRemote: 3000 },
+      { code: 'ED05', name: '移位滑墊 B 款', desc: '最少用 5 年才能再申請', unit: '件', price: 8000, priceRemote: 8000 },
+      { code: 'ED06', name: '移位轉盤', desc: '最少用 3 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+      { code: 'ED07', name: '移位機', desc: '最少用 10 年才能再申請', unit: '件', price: 40000, priceRemote: 40000 },
+      { code: 'ED07r', displayCode: 'ED07', name: '移位機：用租的', desc: '按月算租金', unit: '月', price: 2000, priceRemote: 2000 },
+      { code: 'ED08', name: '移位機吊帶', desc: '最少用 3 年才能再申請', unit: '件', price: 6000, priceRemote: 6000 },
+    ],
+  },
+  {
+    id: 'daily',
+    title: '洗澡、上廁所和日常生活',
+    items: [
+      { code: 'EA01', name: '馬桶增高器、便盆椅或洗澡椅', desc: '最少用 3 年才能再申請', unit: '件', price: 1200, priceRemote: 1200, group2: true },
+      { code: 'EF01', name: '穿衣用的輔具', desc: '最少用 3 年才能再申請', unit: '件', price: 500, priceRemote: 500 },
+      { code: 'EF02', name: '居家用生活輔具', desc: '最少用 3 年才能再申請', unit: '件', price: 500, priceRemote: 500 },
+      { code: 'EF03', name: '吃飯喝水用的輔具', desc: '最少用 3 年才能再申請', unit: '件', price: 500, priceRemote: 500 },
+      { code: 'EE01', name: '電話擴音器', desc: '最少用 5 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+      { code: 'EE02', name: '電話閃光震動器', desc: '最少用 5 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+      { code: 'EE03', name: '火警閃光警示器', desc: '最少用 5 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+      { code: 'EE04', name: '門鈴閃光器', desc: '最少用 5 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+      { code: 'EE05', name: '無線震動警示器', desc: '最少用 5 年才能再申請', unit: '件', price: 2000, priceRemote: 2000 },
+    ],
+  },
+  {
+    id: 'home',
+    title: '居家無障礙（扶手、斜坡、浴室）',
+    items: [
+      { code: 'FA08', name: '反光貼條或消光處理', desc: '最少用 3 年才能再申請', unit: '件', price: 3000, priceRemote: 3000, group2: true, home: true },
+      { code: 'FA13', name: '水龍頭（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 3000, priceRemote: 3000, group2: true, home: true },
+      { code: 'FA15', name: '改善洗臉台（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 3000, priceRemote: 3000, group2: true, home: true },
+      { code: 'FA17', name: '壁掛式淋浴台（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, group2: true, home: true },
+      { code: 'FA18', name: '改善流理台（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 15000, priceRemote: 15000, group2: true, home: true },
+      { code: 'FA19', name: '改善抽油煙機位置（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 1000, priceRemote: 1000, group2: true, home: true },
+      { code: 'FA22', name: '固定式扶手（每 10 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 160, priceRemote: 160, group2: true, home: true },
+      { code: 'FA23', name: '可動式扶手（一支）', desc: '最少用 10 年才能再申請', unit: '件', price: 3600, priceRemote: 3600, group2: true, home: true },
+      { code: 'FA24', name: '床邊扶手（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 1000, priceRemote: 1000, group2: true, home: true },
+      { code: 'FA25', name: '門檻斜角（一側）', desc: '最少用 10 年才能再申請', unit: '件', price: 1000, priceRemote: 1000, group2: true, home: true },
+      { code: 'FA26', name: '活動斜坡板 A 款（未滿 90 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 3500, priceRemote: 3500, group2: true, home: true },
+      { code: 'FA27', name: '活動斜坡板 B 款（90 到未滿 120 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, group2: true, home: true },
+      { code: 'FA28', name: '活動斜坡板 C 款（120 到未滿 150 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 7000, priceRemote: 7000, group2: true, home: true },
+      { code: 'FA29', name: '活動斜坡板 D 款（150 公分以上）', desc: '最少用 10 年才能再申請', unit: '件', price: 10000, priceRemote: 10000, group2: true, home: true },
+      { code: 'FA30', name: '改善高低差（10 公分以下）', desc: '最少用 10 年才能再申請', unit: '件', price: 3500, priceRemote: 3500, group2: true, home: true },
+      { code: 'FA31', name: '改善高低差（10 到 20 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, group2: true, home: true },
+      { code: 'FA32', name: '改善高低差（20 到 30 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 7000, priceRemote: 7000, group2: true, home: true },
+      { code: 'FA33', name: '改善高低差（超過 30 公分）', desc: '最少用 10 年才能再申請', unit: '件', price: 10000, priceRemote: 10000, group2: true, home: true },
+      { code: 'FA34', name: '防滑地磚（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 6000, priceRemote: 6000, group2: true, home: true },
+      { code: 'FA35', name: '防滑措施（貼片、地墊等）', desc: '最少用 3 年才能再申請', unit: '件', price: 2000, priceRemote: 2000, group2: true, home: true },
+      { code: 'FA36', name: '隔間（每平方公尺）', desc: '最少用 10 年才能再申請', unit: '件', price: 800, priceRemote: 800, group2: true, home: true },
+      { code: 'FA37', name: '門（簡易型，一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 7000, priceRemote: 7000, group2: true, home: true },
+      { code: 'FA38', name: '門（進階型，一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 10000, priceRemote: 10000, group2: true, home: true },
+      { code: 'FA39', name: '截水槽（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 6000, priceRemote: 6000, group2: true, home: true },
+      { code: 'FA40', name: '改善浴缸（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 7000, priceRemote: 7000, group2: true, home: true },
+      { code: 'FA41', name: '改善馬桶（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, group2: true, home: true },
+      { code: 'FA42', name: '馬桶背靠（一處）', desc: '最少用 10 年才能再申請', unit: '件', price: 2000, priceRemote: 2000, group2: true, home: true },
+      { code: 'FA43', name: '移動式洗身槽（局部）', desc: '最少用 3 年才能再申請', unit: '件', price: 2000, priceRemote: 2000, group2: true, home: true },
+      { code: 'FA44', name: '移動式洗身槽（全身）', desc: '最少用 3 年才能再申請', unit: '件', price: 5000, priceRemote: 5000, group2: true, home: true },
+    ],
+  },
+]
+
+/** 第二組：居家無障礙 3 年最多 2 萬元 */
+export const AIDS_GROUP2_HOME_LIMIT = 20000
 
 export interface Split {
   total: number
@@ -215,6 +381,26 @@ export function split(total: number, limit: number, rate: number): Split {
   const gov = covered - copay
   const over = total - covered
   return { total, covered, copay, gov, over, pay: copay + over }
+}
+
+/**
+ * 輔具：免部分負擔的先算進額度，其他的再照比例付。
+ * extra 是比補助上限多出來、要自己補的錢；第二組的居家無障礙超過 2 萬元的部分也要自己付。
+ */
+export function splitAids(
+  amounts: { free: number; home: number; other: number; extra: number },
+  group: 1 | 2,
+  rate: number,
+): Split {
+  const home = group === 2 ? Math.min(amounts.home, AIDS_GROUP2_HOME_LIMIT) : amounts.home
+  const limit = AIDS_LIMITS[group]
+  const free = Math.min(amounts.free, limit)
+  const paid = Math.min(home + amounts.other, limit - free)
+  const total = amounts.free + amounts.home + amounts.other + amounts.extra
+  const covered = free + paid
+  const copay = Math.floor(paid * rate)
+  const over = total - covered
+  return { total, covered, copay, gov: covered - copay, over, pay: copay + over }
 }
 
 export const priceOf = (it: Item, remote: boolean) => (remote ? it.priceRemote : it.price)

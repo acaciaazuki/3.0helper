@@ -32,7 +32,7 @@ export interface Flow {
   next: (a: Answers) => string | null
 }
 
-export type FlowId = 'ltc' | 'carer' | 'disability' | 'barthel'
+export type FlowId = 'ltc' | 'carer' | 'disability' | 'barthel' | 'facility'
 
 export interface Source {
   title: string

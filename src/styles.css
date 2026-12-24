@@ -1736,10 +1736,12 @@ details.items {
   color: var(--primary-dark);
   cursor: pointer;
 }
+details.items > summary::before,
 .fold > summary::before {
   content: '＋';
   margin-right: 0.5rem;
 }
+details.items[open] > summary::before,
 .fold[open] > summary::before {
   content: '−';
 }
@@ -1849,4 +1851,95 @@ details.items {
   .cost .item-row .stepper button {
     width: 50px;
   }
+}
+
+/* ───────── 三類付費、輔具標籤、找適合的機構 ───────── */
+.seg-sub {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.pay-table {
+  font-size: clamp(16px, 4.6vw, 0.95rem);
+}
+@media (max-width: 479px) {
+  .pay-table th,
+  .pay-table td {
+    padding: 0.4rem 0.2rem;
+  }
+  .pay-table .num {
+    white-space: normal;
+  }
+  html[data-font='xlarge'] .seg-7 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 379px) {
+  .seg-7,
+  .level-seg {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+  .seg-7 button,
+  .level-seg button {
+    padding-left: 0.1rem;
+    padding-right: 0.1rem;
+  }
+  .phone-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phone-card {
+    gap: 0.5rem;
+    padding: 14px 12px;
+  }
+  .phone-card .phone-number {
+    font-size: min(1.15rem, 6.4vw);
+  }
+}
+.free-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  background: #e3f3e6;
+  color: #1f5130;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.zone-list {
+  margin-top: 0.6rem;
+}
+.zone-now {
+  background: #eef4ef;
+  border-radius: 8px;
+}
+.facility-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.facility-list li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.facility-list li:first-child {
+  padding-top: 0;
+}
+.facility-list h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  color: var(--primary-dark);
+}
+.facility-list p {
+  margin: 0.3rem 0;
+}
+.facility-list .map-card {
+  height: auto;
+  margin-top: 0.6rem;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.facility-link {
+  margin-top: 0.8rem;
 }

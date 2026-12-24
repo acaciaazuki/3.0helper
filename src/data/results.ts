@@ -1,3 +1,4 @@
+import { facilityHeadline } from './facility'
 import { BARTHEL_ITEMS, LTC_IDENTITY_IDS, LTC_NEED_IDS } from './flows'
 import type { Answers, FlowId } from './types'
 
@@ -112,7 +113,7 @@ export function carerResult(a: Answers): CarerResult {
   if (a.cdr === 'yes' || a.certModerate === 'yes' || a.ltc6m === 'yes') {
     const parts: string[] = []
     if (a.cdr === 'yes') parts.push('失智量表 CDR 1 分以上（2 分以上算重症）')
-    if (a.certModerate === 'yes') parts.push('身心障礙證明是特定項目（例如失智症、肢體障礙、植物人、呼吸或吞嚥功能障礙等）')
+    if (a.certModerate === 'yes') parts.push('身心障礙證明是特定項目（例如失智症輕度以上，或肢體障礙、植物人、呼吸或吞嚥功能障礙等中度以上）')
     if (a.ltc6m === 'yes') parts.push('長照等級（1 到 8 級，數字越大越需要照顧）第 2 級以上，而且連續使用長照服務 6 個月以上（第 4 級以上算重症）')
     return {
       tone: 'maybe',
@@ -159,12 +160,12 @@ export function disabilityResult(a: Answers): DisabilityResult {
       renew: {
         tone: 'good',
         headline: '可以到區公所申請重新鑑定',
-        notes: ['證明快到期時，帶證件到戶籍所在縣市的任一區公所，領新的鑑定表，再到鑑定醫院重新鑑定。', '流程和第一次申請一樣，請看下面的步驟。'],
+        notes: ['證明到期前 90 天內，帶證件到戶籍所在縣市的任一區公所，領新的鑑定表，再到鑑定醫院重新鑑定。', '流程和第一次申請一樣，請看下面的步驟。'],
       },
       worse: {
         tone: 'good',
         headline: '可以申請重新鑑定',
-        notes: ['狀況變嚴重時，可以到區公所申請重新鑑定，等級可能會調整。', '建議先請主治醫師評估，再去申請。'],
+        notes: ['狀況變嚴重時，可以到區公所申請重新鑑定，等級可能會調整。', '要附最近 3 個月內的診斷證明，建議先請主治醫師評估，再去申請。'],
       },
       lost: {
         tone: 'good',
@@ -193,7 +194,7 @@ export function disabilityResult(a: Answers): DisabilityResult {
   if (a.canGoOut === 'no') {
     notes.push(
       a.homeCase === 'yes'
-        ? '他可以申請「到宅鑑定」：先請醫院開診斷證明書，再帶鑑定表和診斷證明書到衛生局申請。'
+        ? '他可以申請「到宅鑑定」：先請醫院開診斷證明書，再帶鑑定表和最近 3 個月內的診斷證明書去申請。有的縣市找衛生局，有的找區公所，先打電話問。'
         : '如果出門很困難，可以先打 1966 或問區公所，看看能不能用復康巴士或長照交通接送去醫院。',
     )
   }
@@ -214,6 +215,7 @@ export function resultHeadline(flow: FlowId, a: Answers): string {
   if (flow === 'ltc') return ltcResult(a).headline
   if (flow === 'carer') return carerResult(a).headline
   if (flow === 'disability') return disabilityResult(a).headline
+  if (flow === 'facility') return facilityHeadline(a)
   const score = barthelScore(a)
   return `大約 ${score} 分：${barthelLevel(score).label}`
 }

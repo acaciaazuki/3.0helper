@@ -148,3 +148,13 @@ export function LevelsIcon() {
     </svg>
   )
 }
+
+export function BuildingIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 21V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5v16" />
+      <path d="M3 21h18M10 21v-4h4v4" />
+      <path d="M12 6.5v5M9.5 9h5" />
+    </svg>
+  )
+}

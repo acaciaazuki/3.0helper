@@ -10,6 +10,7 @@ import { ServicesScreen } from './screens/ServicesScreen'
 import { ApplyScreen } from './screens/ApplyScreen'
 import { SummaryScreen } from './screens/SummaryScreen'
 import { DisabilityScreen } from './screens/DisabilityScreen'
+import { FacilityScreen } from './screens/FacilityScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { LevelsScreen } from './screens/LevelsScreen'
 import { LtcScreen } from './screens/LtcScreen'
@@ -77,6 +78,7 @@ export function App() {
         {route === '/summary' && <SummaryScreen />}
         {route === '/saved' && <SavedScreen />}
         {route === '/levels' && <LevelsScreen />}
+        {route === '/facility' && <FacilityScreen />}
       </main>
       <footer className="footer">
         <p>結果僅供參考，實際以長照管理中心、勞動部及社政單位評估為準。</p>
