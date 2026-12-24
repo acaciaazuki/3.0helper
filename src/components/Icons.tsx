@@ -95,3 +95,48 @@ export function ArrowIcon() {
     </svg>
   )
 }
+
+export function EditIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4 20h4L19 9l-4-4L4 16Z" />
+      <path d="m13.5 6.5 4 4" />
+    </svg>
+  )
+}
+
+export function SaveIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+      <path d="M7 3v5h8V3M7 21v-7h10v7" />
+    </svg>
+  )
+}
+
+export function PrinterIcon() {
+  return (
+    <svg {...base}>
+      <path d="M7 9V3h10v6" />
+      <rect x="3" y="9" width="18" height="8" rx="2" />
+      <path d="M7 14h10v7H7Z" />
+    </svg>
+  )
+}
+
+export function RefreshIcon() {
+  return (
+    <svg {...base}>
+      <path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4" />
+    </svg>
+  )
+}
+
+export function FolderIcon() {
+  return (
+    <svg {...base}>
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      <path d="M8 13h8" />
+    </svg>
+  )
+}

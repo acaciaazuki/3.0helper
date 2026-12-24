@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../src/App'
+import { BARTHEL_ITEMS } from '../src/data/flows'
 import { useStore } from '../src/store'
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getAllByRole('button', { name })[0])
@@ -212,5 +213,86 @@ describe('額度寫法', () => {
     expect(screen.getAllByText('60,000 元／3年').length).toBeGreaterThan(0)
     expect(screen.getAllByText('18,000 元／3年').length).toBeGreaterThan(0)
     expect(screen.getByText(/可以保留 6 個月/)).toBeTruthy()
+  })
+})
+
+describe('結果頁的按鈕', () => {
+  const answerLtc = (list: Record<string, 'yes' | 'no' | 'unsure'>) => {
+    for (const [id, v] of Object.entries(list)) useStore.getState().answer('ltc', id, v)
+  }
+  const complete = { age65: 'yes', adlBath: 'yes', adlEat: 'no', adlMove: 'no', iadl: 'no', memory: 'no', foreignCarer: 'no', inHospital: 'no' } as const
+  const row = (text: RegExp) => screen.getByText(text).closest('button')!
+
+  it('四種檢測的結果頁都有修改答案、存下這次結果、回首頁', async () => {
+    answerLtc(complete)
+    useStore.getState().answer('carer', 'age', 85)
+    useStore.getState().answer('disability', 'hasCert', 'no')
+    useStore.getState().answer('disability', 'longterm', 'no')
+    for (const it of BARTHEL_ITEMS) useStore.getState().answer('barthel', it.id, '0')
+    for (const page of ['#/ltc', '#/carer', '#/disability', '#/barthel']) {
+      await goto(page)
+      render(<App />)
+      const box = document.querySelector('.result-buttons')!
+      expect(box.textContent).toContain('修改答案')
+      expect(box.textContent).toContain('存下這次結果')
+      expect(box.querySelector('a')!.getAttribute('href')).toBe('#/')
+      cleanup()
+    }
+  })
+
+  it('修改其中一題，其他答案留著，結果跟著變', async () => {
+    answerLtc(complete)
+    await goto('#/ltc')
+    render(<App />)
+    click('修改答案')
+    expect(document.querySelectorAll('.answer-row').length).toBe(8)
+    fireEvent.click(row(/洗澡或穿脫衣服/))
+    expect(screen.getByText('✓ 上次選的')).toBeTruthy()
+    click('否')
+    expect(screen.getByText(/答案改好了/)).toBeTruthy()
+    click('看新的結果')
+    expect(screen.getByText('目前可能還用不到長照補助')).toBeTruthy()
+    expect(useStore.getState().answers.ltc).toEqual({ ...complete, adlBath: 'no' })
+  })
+
+  it('改了答案多出新題目：答完才存，不改了就維持原本的答案', async () => {
+    answerLtc(complete)
+    await goto('#/ltc')
+    render(<App />)
+    click('修改答案')
+    fireEvent.click(row(/65 歲以上/))
+    click('否')
+    expect(screen.getByText(/原住民/)).toBeTruthy()
+    click(/不改了/)
+    expect(useStore.getState().answers.ltc).toEqual(complete)
+
+    fireEvent.click(row(/65 歲以上/))
+    click('否')
+    click('是') // 55 歲以上原住民
+    // 後面生活上的答案不用重答
+    expect(useStore.getState().answers.ltc).toEqual({ ...complete, age65: 'no', indigenous55: 'yes' })
+  })
+
+  it('存下結果後可以在我的紀錄打開和刪除', async () => {
+    window.confirm = () => true
+    answerLtc(complete)
+    await goto('#/ltc')
+    render(<App />)
+    click('存下這次結果')
+    expect((screen.getByRole('button', { name: '✓ 已經存好了' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(useStore.getState().saved.length).toBe(1)
+
+    act(() => useStore.getState().reset('ltc'))
+    await goto('#/')
+    expect(screen.getByText(/看我存下來的結果（1 筆）/).getAttribute('href')).toBe('#/saved')
+    await goto('#/saved')
+    expect(screen.getByText('很有機會可以申請長照服務')).toBeTruthy()
+    click('打開結果')
+    expect(useStore.getState().answers.ltc).toEqual(complete)
+    expect(window.location.hash).toBe('#/ltc')
+
+    await goto('#/saved')
+    click('刪除')
+    expect(screen.getByText(/還沒有存任何結果/)).toBeTruthy()
   })
 })

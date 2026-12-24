@@ -1,4 +1,4 @@
-import type { Answers, Flow, FlowId, Question } from './types'
+import type { AnswerValue, Answers, Flow, FlowId, Question } from './types'
 
 const q = (list: Question[]): Record<string, Question> =>
   Object.fromEntries(list.map((x) => [x.id, x]))
@@ -371,4 +371,20 @@ export function prune(flow: Flow, a: Answers): Answers {
   const out: Answers = {}
   for (const id of answeredPath(flow, a)) out[id] = a[id]
   return out
+}
+
+/** 把答案寫成畫面上的字 */
+export function answerLabel(question: Question, value: AnswerValue): string {
+  if (question.kind === 'number') return `${value} ${question.unit ?? ''}`.trim()
+  if (question.kind === 'choice') return question.options?.find((o) => o.value === value)?.label ?? String(value)
+  return value === 'yes' ? '是' : value === 'no' ? '否' : '不確定'
+}
+
+/**
+ * 修改其中一題。原本的答案先留著，改完如果多出沒答過的題目，nextId 就是下一題；
+ * nextId 是 null 時才算改好。
+ */
+export function editAnswer(flow: Flow, draft: Answers, id: string, value: AnswerValue): { draft: Answers; nextId: string | null } {
+  const next = { ...draft, [id]: value }
+  return { draft: next, nextId: flow.next(prune(flow, next)) }
 }

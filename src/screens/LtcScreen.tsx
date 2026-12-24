@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
 import { TileArrow } from '../components/Icons'
-import { CallButton, Card, ResultActions, Sources, Verdict } from '../components/ui'
+import { CallButton, Card, Sources, Verdict } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { ltcResult } from '../data/results'
 import type { Answers } from '../data/types'
@@ -16,12 +17,12 @@ export function LtcScreen() {
           「他」指的是需要照顧的人，也可以是你自己。
         </p>
       }
-      renderResult={(a, restart) => <LtcResultView a={a} restart={restart} />}
+      renderResult={(a, actions) => <LtcResultView a={a} actions={actions} />}
     />
   )
 }
 
-function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
+function LtcResultView({ a, actions }: { a: Answers; actions: ReactNode }) {
   const r = ltcResult(a)
 
   return (
@@ -90,7 +91,7 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
         </>
       )}
 
-      <ResultActions onRestart={restart} />
+      {actions}
       <Sources list={SOURCES.ltc} />
     </>
   )

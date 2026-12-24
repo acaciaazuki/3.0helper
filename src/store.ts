@@ -46,16 +46,31 @@ export const defaultCost = (): CostInput => ({
   respite: {},
 })
 
+/** 存下來的一次結果；只存答案，打開時用目前的規定重新判斷 */
+export interface SavedResult {
+  id: string
+  flow: FlowId
+  savedAt: string
+  answers: Answers
+}
+
+/** 答案都照題目順序存，所以可以直接比對 */
+export const sameAnswers = (a: Answers, b: Answers) => JSON.stringify(a) === JSON.stringify(b)
+
 interface State {
   fontSize: FontSize
   answers: Record<FlowId, Answers>
+  saved: SavedResult[]
   cost: CostInput
   setCost: (patch: Partial<CostInput>) => void
   resetCost: () => void
   setFontSize: (s: FontSize) => void
   answer: (flow: FlowId, id: string, value: AnswerValue) => void
+  setAnswers: (flow: FlowId, answers: Answers) => void
   back: (flow: FlowId) => void
   reset: (flow: FlowId) => void
+  saveResult: (flow: FlowId) => void
+  removeSaved: (id: string) => void
   clearAll: () => void
 }
 
@@ -66,6 +81,7 @@ export const useStore = create<State>()(
     (setState) => ({
       fontSize: 'large',
       answers: empty(),
+      saved: [],
       cost: defaultCost(),
       setCost: (patch) => setState((s) => ({ cost: { ...s.cost, ...patch } })),
       resetCost: () => setState({ cost: defaultCost() }),
@@ -74,6 +90,7 @@ export const useStore = create<State>()(
         setState((s) => ({
           answers: { ...s.answers, [flow]: prune(FLOWS[flow], { ...s.answers[flow], [id]: value }) },
         })),
+      setAnswers: (flow, answers) => setState((s) => ({ answers: { ...s.answers, [flow]: prune(FLOWS[flow], answers) } })),
       back: (flow) =>
         setState((s) => {
           const a = prune(FLOWS[flow], s.answers[flow])
@@ -85,13 +102,21 @@ export const useStore = create<State>()(
           return { answers: { ...s.answers, [flow]: rest } }
         }),
       reset: (flow) => setState((s) => ({ answers: { ...s.answers, [flow]: {} } })),
-      clearAll: () => setState({ answers: empty(), cost: defaultCost() }),
+      saveResult: (flow) =>
+        setState((s) => {
+          const answers = prune(FLOWS[flow], s.answers[flow])
+          if (s.saved.some((x) => x.flow === flow && sameAnswers(x.answers, answers))) return s
+          const now = new Date()
+          return { saved: [{ id: `${now.getTime()}`, flow, savedAt: now.toISOString(), answers }, ...s.saved] }
+        }),
+      removeSaved: (id) => setState((s) => ({ saved: s.saved.filter((x) => x.id !== id) })),
+      clearAll: () => setState({ answers: empty(), saved: [], cost: defaultCost() }),
     }),
     {
       name: 'ltc-helper',
       version: 1,
       storage: createJSONStorage(() => idbStorage),
-      partialize: (s) => ({ fontSize: s.fontSize, answers: s.answers, cost: s.cost }),
+      partialize: (s) => ({ fontSize: s.fontSize, answers: s.answers, saved: s.saved, cost: s.cost }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>
         return { ...current, ...p, cost: { ...defaultCost(), ...p.cost } }

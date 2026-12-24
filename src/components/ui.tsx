@@ -83,16 +83,3 @@ export function Sources({ list }: { list: Source[] }) {
     </section>
   )
 }
-
-export function ResultActions({ onRestart }: { onRestart: () => void }) {
-  return (
-    <div className="result-actions no-print">
-      <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-        🖨️ 列印這個結果
-      </button>
-      <button type="button" className="btn btn-secondary" onClick={onRestart}>
-        ↺ 重新回答
-      </button>
-    </div>
-  )
-}

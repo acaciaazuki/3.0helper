@@ -1,37 +1,96 @@
-import type { ReactNode } from 'react'
-import { FLOWS, answeredPath } from '../data/flows'
+import { useState, type ReactNode } from 'react'
+import { FLOWS, answeredPath, editAnswer } from '../data/flows'
 import type { Answers, FlowId } from '../data/types'
-import { useStore } from '../store'
+import { sameAnswers, useStore } from '../store'
 import { stopSpeaking } from '../speech'
+import { AnswerList } from './AnswerList'
 import { QuestionCard } from './QuestionCard'
+import { ResultActions } from './ResultActions'
 
 interface Props {
   flowId: FlowId
   intro?: ReactNode
-  renderResult: (answers: Answers, restart: () => void) => ReactNode
+  renderResult: (answers: Answers, actions: ReactNode) => ReactNode
 }
+
+/**
+ * 修改答案的進度。改到一半的答案只放在 draft，全部答完才存進去，
+ * 所以中途離開或按「不改了」，原本的答案都還在。
+ */
+type Editing = { view: 'list'; changed: boolean } | { view: 'ask'; id: string; first: boolean; draft: Answers; changed: boolean }
 
 /** 一頁一題；答完就顯示結果 */
 export function FlowRunner({ flowId, intro, renderResult }: Props) {
   const flow = FLOWS[flowId]
   const answers = useStore((s) => s.answers[flowId])
   const answer = useStore((s) => s.answer)
+  const setAnswers = useStore((s) => s.setAnswers)
   const back = useStore((s) => s.back)
   const reset = useStore((s) => s.reset)
+  const [editing, setEditing] = useState<Editing | null>(null)
 
   const nextId = flow.next(answers)
   const path = answeredPath(flow, answers)
-  const restart = () => {
+  const show = (next: Editing | null) => {
     stopSpeaking()
-    reset(flowId)
+    setEditing(next)
     window.scrollTo({ top: 0 })
+  }
+
+  if (!nextId && editing?.view === 'list') {
+    return (
+      <AnswerList
+        flow={flow}
+        answers={answers}
+        changed={editing.changed}
+        onPick={(id) => show({ view: 'ask', id, first: true, draft: answers, changed: editing.changed })}
+        onDone={() => show(null)}
+      />
+    )
+  }
+
+  if (!nextId && editing?.view === 'ask') {
+    const { id, first, draft, changed } = editing
+    return (
+      <div>
+        <h1 className="page-title">修改答案</h1>
+        {!first && <p className="note">改了答案後，要再多回答這一題。</p>}
+        <QuestionCard
+          key={id}
+          question={flow.questions[id]}
+          label={first ? '修改這一題' : '多問一題'}
+          previous={draft[id]}
+          onAnswer={(v) => {
+            const next = editAnswer(flow, draft, id, v)
+            if (next.nextId) {
+              show({ view: 'ask', id: next.nextId, first: false, draft: next.draft, changed })
+              return
+            }
+            setAnswers(flowId, next.draft)
+            show({ view: 'list', changed: changed || !sameAnswers(answers, useStore.getState().answers[flowId]) })
+          }}
+          onBack={() => show({ view: 'list', changed })}
+          backLabel="不改了，回到答案"
+        />
+      </div>
+    )
   }
 
   if (!nextId) {
     return (
       <div className="result">
         <h1 className="page-title">{flow.title}</h1>
-        {renderResult(answers, restart)}
+        {renderResult(
+          answers,
+          <ResultActions
+            flowId={flowId}
+            onEdit={() => show({ view: 'list', changed: false })}
+            onRestart={() => {
+              show(null)
+              reset(flowId)
+            }}
+          />,
+        )}
       </div>
     )
   }
@@ -44,7 +103,7 @@ export function FlowRunner({ flowId, intro, renderResult }: Props) {
       <QuestionCard
         key={question.id}
         question={question}
-        step={path.length + 1}
+        label={`第 ${path.length + 1} 題`}
         previous={answers[question.id]}
         onAnswer={(v) => {
           stopSpeaking()

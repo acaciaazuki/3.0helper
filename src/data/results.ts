@@ -1,5 +1,5 @@
 import { BARTHEL_ITEMS, LTC_IDENTITY_IDS, LTC_NEED_IDS } from './flows'
-import type { Answers } from './types'
+import type { Answers, FlowId } from './types'
 
 export type Tone = 'good' | 'maybe' | 'no'
 
@@ -205,4 +205,15 @@ export function disabilityResult(a: Answers): DisabilityResult {
     headline: a.longterm === 'yes' && a.stable === 'yes' ? '可以去申請身心障礙鑑定' : '可以先準備，時機到了再去鑑定',
     notes,
   }
+}
+
+/* ───────────── 我的紀錄 ───────────── */
+
+/** 每一種檢測的結果標題，和結果頁上的一樣 */
+export function resultHeadline(flow: FlowId, a: Answers): string {
+  if (flow === 'ltc') return ltcResult(a).headline
+  if (flow === 'carer') return carerResult(a).headline
+  if (flow === 'disability') return disabilityResult(a).headline
+  const score = barthelScore(a)
+  return `大約 ${score} 分：${barthelLevel(score).label}`
 }

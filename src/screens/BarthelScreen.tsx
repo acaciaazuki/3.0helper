@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
-import { Card, ResultActions, Sources, Verdict } from '../components/ui'
+import { Card, Sources, Verdict } from '../components/ui'
 import { BARTHEL_ITEMS } from '../data/flows'
 import { SOURCES } from '../data/meta'
-import { barthelLevel, barthelScore } from '../data/results'
+import { barthelLevel, barthelScore, resultHeadline } from '../data/results'
 import type { Answers } from '../data/types'
 
 export function BarthelScreen() {
@@ -16,17 +17,17 @@ export function BarthelScreen() {
           請選最接近他「平常」狀況的答案。
         </p>
       }
-      renderResult={(a, restart) => <BarthelResult a={a} restart={restart} />}
+      renderResult={(a, actions) => <BarthelResult a={a} actions={actions} />}
     />
   )
 }
 
-function BarthelResult({ a, restart }: { a: Answers; restart: () => void }) {
+function BarthelResult({ a, actions }: { a: Answers; actions: ReactNode }) {
   const score = barthelScore(a)
   const level = barthelLevel(score)
   return (
     <>
-      <Verdict tone={level.tone} headline={`大約 ${score} 分：${level.label}`}>
+      <Verdict tone={level.tone} headline={resultHeadline('barthel', a)}>
         <p>這是你自己估的分數，只能當參考。申請外籍看護時，正式結果要由指定醫院的醫療團隊評估。</p>
       </Verdict>
 
@@ -63,7 +64,7 @@ function BarthelResult({ a, restart }: { a: Answers; restart: () => void }) {
         </a>
       </Card>
 
-      <ResultActions onRestart={restart} />
+      {actions}
       <Sources list={SOURCES.carer} />
     </>
   )

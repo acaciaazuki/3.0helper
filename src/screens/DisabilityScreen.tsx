@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
-import { CallButton, Card, ResultActions, Sources, Steps, Verdict } from '../components/ui'
+import { CallButton, Card, Sources, Steps, Verdict } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { disabilityResult } from '../data/results'
 import type { Answers } from '../data/types'
@@ -15,7 +16,7 @@ export function DisabilityScreen() {
           回答幾個問題，看看怎麼申請。
         </p>
       }
-      renderResult={(a, restart) => <DisabilityResultView a={a} restart={restart} />}
+      renderResult={(a, actions) => <DisabilityResultView a={a} actions={actions} />}
     />
   )
 }
@@ -31,7 +32,7 @@ const CATEGORIES = [
   '皮膚功能（例如嚴重燒燙傷）',
 ]
 
-function DisabilityResultView({ a, restart }: { a: Answers; restart: () => void }) {
+function DisabilityResultView({ a, actions }: { a: Answers; actions: ReactNode }) {
   const r = disabilityResult(a)
   const showSteps = !(a.hasCert === 'yes' && (a.certNeed === 'lost' || a.certNeed === 'benefits')) && a.longterm !== 'no'
   const showBenefits = a.longterm !== 'no'
@@ -104,7 +105,7 @@ function DisabilityResultView({ a, restart }: { a: Answers; restart: () => void 
         </Card>
       )}
 
-      <ResultActions onRestart={restart} />
+      {actions}
       <Sources list={SOURCES.disability} />
     </>
   )

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowIcon, DocIcon, HandsIcon, HomeIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
+import { ArrowIcon, DocIcon, FolderIcon, HandsIcon, HomeIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
 import { FLOWS, answeredPath } from '../data/flows'
 import { go } from '../router'
 import { useStore } from '../store'
@@ -22,6 +22,7 @@ const CHOICES: Choice[] = [
 export function HomeScreen() {
   const answers = useStore((s) => s.answers.ltc)
   const reset = useStore((s) => s.reset)
+  const savedCount = useStore((s) => s.saved.length)
   const started = answeredPath(FLOWS.ltc, answers).length > 0
   const done = started && !FLOWS.ltc.next(answers)
   const hint = done ? '看上次的結果' : started ? '接著上次的地方回答' : '大約 10 題，馬上知道'
@@ -84,6 +85,13 @@ export function HomeScreen() {
           </a>
         ))}
       </nav>
+
+      {savedCount > 0 && (
+        <a className="saved-link" href="#/saved">
+          <FolderIcon />
+          看我存下來的結果（{savedCount} 筆）
+        </a>
+      )}
 
       <a className="call-banner" href="tel:1966">
         <span className="call-banner-icon">

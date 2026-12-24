@@ -4,21 +4,29 @@ import { SpeakButton } from './ui'
 
 interface Props {
   question: Question
-  step: number
+  /** 題目上方的小字，例如「第 3 題」 */
+  label: string
+  /** 修改答案時，標出上次選的 */
   previous?: AnswerValue
   onAnswer: (v: AnswerValue) => void
   onBack?: () => void
+  backLabel?: string
 }
 
-export function QuestionCard({ question, step, previous, onAnswer, onBack }: Props) {
+function Chosen() {
+  return <small className="chosen-note">✓ 上次選的</small>
+}
+
+export function QuestionCard({ question, label, previous, onAnswer, onBack, backLabel = '上一題' }: Props) {
   const [num, setNum] = useState(previous !== undefined ? String(previous) : '')
   const spoken = [question.text, question.hint].filter(Boolean).join('。')
   const n = Number(num)
+  const pressed = (v: AnswerValue) => (previous === undefined ? undefined : previous === v)
   const numOk = num.trim() !== '' && Number.isFinite(n) && n >= (question.min ?? -Infinity) && n <= (question.max ?? Infinity)
 
   return (
     <section className="question" aria-labelledby={`q-${question.id}`}>
-      <p className="question-step">第 {step} 題</p>
+      <p className="question-step">{label}</p>
       <h2 id={`q-${question.id}`} className="question-text">
         {question.text}
       </h2>
@@ -27,15 +35,15 @@ export function QuestionCard({ question, step, previous, onAnswer, onBack }: Pro
 
       {question.kind === 'yesno' && (
         <div className="answers answers-yesno">
-          <button type="button" className="btn btn-yes" onClick={() => onAnswer('yes')}>
-            是
+          <button type="button" className="btn btn-yes" aria-pressed={pressed('yes')} onClick={() => onAnswer('yes')}>
+            是{previous === 'yes' && <Chosen />}
           </button>
-          <button type="button" className="btn btn-no" onClick={() => onAnswer('no')}>
-            否
+          <button type="button" className="btn btn-no" aria-pressed={pressed('no')} onClick={() => onAnswer('no')}>
+            否{previous === 'no' && <Chosen />}
           </button>
           {question.allowUnsure && (
-            <button type="button" className="btn btn-unsure" onClick={() => onAnswer('unsure')}>
-              不確定
+            <button type="button" className="btn btn-unsure" aria-pressed={pressed('unsure')} onClick={() => onAnswer('unsure')}>
+              不確定{previous === 'unsure' && <Chosen />}
             </button>
           )}
         </div>
@@ -44,9 +52,10 @@ export function QuestionCard({ question, step, previous, onAnswer, onBack }: Pro
       {question.kind === 'choice' && (
         <div className="answers answers-choice">
           {question.options?.map((o) => (
-            <button key={o.value} type="button" className="btn btn-choice" onClick={() => onAnswer(o.value)}>
+            <button key={o.value} type="button" className="btn btn-choice" aria-pressed={pressed(o.value)} onClick={() => onAnswer(o.value)}>
               <span>{o.label}</span>
               {o.hint && <small>{o.hint}</small>}
+              {previous === o.value && <Chosen />}
             </button>
           ))}
         </div>
@@ -76,14 +85,14 @@ export function QuestionCard({ question, step, previous, onAnswer, onBack }: Pro
             {question.unit && <span>{question.unit}</span>}
           </label>
           <button type="submit" className="btn btn-yes" disabled={!numOk}>
-            下一步
+            {previous === undefined ? '下一步' : '改好了'}
           </button>
         </form>
       )}
 
       {onBack && (
         <button type="button" className="btn-back" onClick={onBack}>
-          ← 上一題
+          ← {backLabel}
         </button>
       )}
     </section>
