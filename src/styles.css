@@ -1576,3 +1576,8 @@ details.items {
   font-weight: 600;
   margin-left: 0.2em;
 }
+.visit-counter {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-top: 0.4rem;
+}

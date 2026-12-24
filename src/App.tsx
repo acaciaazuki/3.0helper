@@ -14,6 +14,7 @@ import { HomeScreen } from './screens/HomeScreen'
 import { LtcScreen } from './screens/LtcScreen'
 import { ResourcesScreen } from './screens/ResourcesScreen'
 import { stopSpeaking } from './speech'
+import { VisitCounter } from './components/VisitCounter'
 
 export function App() {
   const route = useRoute()
@@ -72,6 +73,7 @@ export function App() {
         <p className="no-print">
           <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>　·　<a href="#/resources">常用電話</a>　·　<a href="#/about">關於與隱私</a>
         </p>
+        <VisitCounter />
       </footer>
     </>
   )

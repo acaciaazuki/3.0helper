@@ -1,5 +1,5 @@
 // 只快取本站自己的檔案；外部網站（政府網站、地圖）一律不碰
-const CACHE = 'ltc-helper-v1'
+const CACHE = 'ltc-helper-v2'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
@@ -13,6 +13,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return
   const url = new URL(req.url)
   if (url.origin !== self.location.origin) return
+  // 瀏覽人次等即時資料：永遠上網拿，不快取
+  if (url.pathname.startsWith('/api/')) return
 
   // 網頁本身：先上網拿最新的，拿不到才用快取
   if (req.mode === 'navigate') {
