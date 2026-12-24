@@ -1,3 +1,4 @@
+import { TileArrow } from '../components/Icons'
 import { Card, Sources } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { COST_FOCUS_KEY } from './CostScreen'
@@ -30,6 +31,16 @@ export function ServicesScreen() {
     <div>
       <h1 className="page-title">長照有哪些服務？</h1>
       <p className="intro">評估通過後，政府依長照等級（第 1 到 8 級，數字越大代表越需要照顧）給 4 種補助額度。額度內自己只付一小部分，每一種都可以按「算算看」。</p>
+
+      <nav className="next-links" aria-label="依長照等級找服務">
+        <a className="tile" href="#/levels">
+          <span className="tile-text">
+            <strong>已經知道長照等級？</strong>
+            <small>選等級，看補助多少、能用哪些服務</small>
+          </span>
+          <TileArrow />
+        </a>
+      </nav>
 
       <ul className="service-cards">
         {SERVICES.map((s, i) => (

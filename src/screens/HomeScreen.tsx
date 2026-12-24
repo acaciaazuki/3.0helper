@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowIcon, DocIcon, FolderIcon, HandsIcon, HomeIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
+import { ArrowIcon, DocIcon, LevelsIcon, FolderIcon, HandsIcon, HomeIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
 import { FLOWS, answeredPath } from '../data/flows'
 import { go } from '../router'
 import { useStore } from '../store'
@@ -9,11 +9,12 @@ interface Choice {
   icon: ReactNode
   title: string
   sub: string
-  tone: 'mint' | 'apricot' | 'lavender' | 'coral'
+  tone: 'mint' | 'sky' | 'apricot' | 'lavender' | 'coral'
 }
 
 const CHOICES: Choice[] = [
   { href: '#/apply', icon: <HomeIcon />, title: '申請長照服務', sub: '怎麼申請、有哪些服務、要付多少錢', tone: 'mint' },
+  { href: '#/levels', icon: <LevelsIcon />, title: '依長照等級找服務', sub: '每一級補助多少、能用什麼、附近哪裡有', tone: 'sky' },
   { href: '#/carer', icon: <HandsIcon />, title: '請外籍看護', sub: '要不要做巴氏量表、怎麼申請', tone: 'apricot' },
   { href: '#/disability', icon: <DocIcon />, title: '辦身心障礙證明', sub: '資格、流程、要帶什麼', tone: 'lavender' },
   { href: '#/resources', icon: <PhoneIcon />, title: '常用電話和補助', sub: '專線電話、附近的單位、還能申請的補助', tone: 'coral' },

@@ -34,6 +34,13 @@ export const respiteLimit = (level: Level) => (level >= 7 ? 48510 : 32340)
 /** 交通接送每月額度（附表二、三） */
 export const TRANSPORT_LIMIT: Record<Zone, number> = { 1: 1680, 2: 1840, 3: 2000, 4: 2400 }
 
+/** 輔具和居家無障礙：3 年的額度，兩組選一組（第二組 115 年 7 月起，含智慧科技輔具租賃） */
+export const AIDS_LIMITS = { 1: 40000, 2: 60000 } as const
+
+/** 住宿式長照機構補助：第 4 級以上，每月金額（115 年起） */
+export const FACILITY_MIN_LEVEL: Level = 4
+export const FACILITY_MONTHLY = 15000
+
 /** 自付比例（附表五） */
 export const CARE_RATE: Record<Income, number> = { low: 0, mid: 0.05, general: 0.16 }
 export const RESPITE_RATE = CARE_RATE

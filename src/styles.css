@@ -1536,3 +1536,317 @@ details.items {
     grid-column: span 3;
   }
 }
+
+/* ───────── 依長照等級找服務 ───────── */
+.level-seg {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.level-seg button {
+  font-size: 1.3rem;
+}
+.level-seg .level-wide {
+  grid-column: span 2;
+  font-size: 1.05rem;
+}
+.level-heading {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.3rem;
+  color: var(--primary-dark);
+}
+.level-quota strong {
+  font-size: 1.4rem;
+  color: var(--primary-dark);
+}
+.level-nearby {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+.level-nearby .map-card {
+  height: auto;
+  border-color: var(--line);
+  box-shadow: none;
+}
+@media (min-width: 640px) {
+  .level-seg {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .level-seg .level-wide {
+    grid-column: span 4;
+  }
+}
+.level-table {
+  margin-bottom: 1rem;
+  font-size: min(1rem, 5vw);
+}
+.level-table th[scope='row'] {
+  white-space: nowrap;
+}
+@media (max-width: 379px) {
+  .level-table th,
+  .level-table td {
+    padding: 0.4rem 0.25rem;
+  }
+  .level-table thead th {
+    word-break: break-all;
+  }
+}
+
+/* ───────── 費用試算：分頁、一列一項 ───────── */
+.cost {
+  line-height: 1.7;
+}
+.cost .card {
+  padding: 1.3rem 1.4rem;
+}
+.cost .small {
+  font-size: 0.9rem;
+  color: #55605a;
+}
+.cost .selected p {
+  margin: 0.3rem 0;
+}
+.cost .selected .quota {
+  margin: 0.2rem 0 0;
+}
+.cost-step {
+  margin: 1.6rem 0 0.7rem;
+  font-size: 1.3rem;
+  color: var(--primary-dark);
+  scroll-margin-top: 90px;
+}
+.cost-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+.cost-tabs button {
+  font: inherit;
+  min-height: 64px;
+  padding: 0.4rem;
+  border: 3px solid var(--primary);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--primary-dark);
+  line-height: 1.35;
+  cursor: pointer;
+}
+.cost-tabs button[aria-pressed='true'] {
+  background: var(--primary);
+  color: #fff;
+}
+.cost-tabs strong,
+.cost-tabs span {
+  display: block;
+}
+.cost-tabs span {
+  font-size: 0.85rem;
+}
+.cost .limit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 1.2rem;
+}
+/* 窄的時候：說明一整行，價格和次數排下一行；夠寬才全部排成一行 */
+.cost .items {
+  container-type: inline-size;
+}
+.item-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+.item-row .item-price {
+  flex: 1 1 4.6rem;
+  line-height: 1.4;
+}
+.item-row .stepper {
+  flex: none;
+  margin-left: auto;
+}
+.cost .items li.item-row {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.cost .items li.item-row:last-child {
+  border-bottom: none;
+}
+.item-text {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.item-text strong {
+  font-size: 1.05rem;
+}
+.cost .item-text p {
+  margin: 0.1rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: #55605a;
+}
+.cost .stepper input {
+  width: 3.4rem;
+  padding: 0;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.cost .stepper input::-webkit-inner-spin-button,
+.cost .stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.item-row.picked .stepper input {
+  border-color: var(--primary);
+  background: var(--mist);
+}
+.split-cells {
+  display: grid;
+  gap: 0.3rem 1rem;
+}
+.cost .split-cells p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+}
+.split-cells .gov strong {
+  color: var(--good-line);
+}
+.split-cells .pay strong {
+  font-size: 1.4rem;
+  color: var(--primary-dark);
+}
+.cost .split-more {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+.split-empty {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: #f4f2ec;
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+.fold > summary::before {
+  content: '＋';
+  margin-right: 0.5rem;
+}
+.fold[open] > summary::before {
+  content: '−';
+}
+.fold-card {
+  margin: 0.8rem 0;
+  padding: 0 1.4rem;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.fold-card[open] {
+  padding-bottom: 0.8rem;
+}
+.fold-card li {
+  margin: 0.4rem 0;
+}
+@media (min-width: 640px) {
+  .cost-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .seg-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .seg-3 button {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .field-pair .field {
+    margin-top: 0;
+  }
+  .field-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.4rem;
+  }
+  .field-trio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 0 1.2rem;
+  }
+  .field-trio .number-inline input {
+    width: 6rem;
+  }
+  .split-cells {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cost .split-cells p {
+    display: block;
+  }
+  .split-cells strong {
+    display: block;
+    font-size: 1.2rem;
+  }
+}
+@container (min-width: 29rem) {
+  .item-row {
+    flex-wrap: nowrap;
+    gap: 0.8rem;
+  }
+  .item-text {
+    flex: 1 1 0;
+  }
+  .item-row .item-price {
+    flex: 0 0 7.6rem;
+    text-align: right;
+  }
+}
+@media (max-width: 639px) {
+  .cost .card,
+  .fold-card {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .cost .more-services {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  }
+  .cost .item-row .stepper {
+    gap: 0.3rem;
+  }
+  .cost .item-row .stepper input {
+    width: 2.7rem;
+  }
+  .cost .item-row .stepper label span {
+    display: none;
+  }
+  .seg-2,
+  .seg-3 {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .cost-tab[hidden] {
+    display: block;
+  }
+}
+@media (max-width: 379px) {
+  .cost .more-services,
+  .cost .more-services details.items {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+  .cost .item-row .stepper {
+    gap: 0.2rem;
+  }
+  .cost .item-row .stepper button {
+    width: 50px;
+  }
+}

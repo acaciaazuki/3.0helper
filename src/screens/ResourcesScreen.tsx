@@ -1,4 +1,4 @@
-import { PHONES, SOURCES } from '../data/meta'
+import { PHONES, SOURCES, mapUrl } from '../data/meta'
 import { CallButton, Sources } from '../components/ui'
 import { PhoneIcon } from '../components/Icons'
 
@@ -17,8 +17,6 @@ const SITES = [
   { url: 'https://fw.wda.gov.tw/', name: '外國人勞動權益網（勞動部）', what: '請外籍看護的官方說明', icon: '勞' },
   { url: 'https://www.taiwanjobs.gov.tw/', name: '台灣就業通', what: '80 歲以上申請外籍看護時，在這裡登記找人', icon: '就' },
 ]
-
-const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
 
 export function ResourcesScreen() {
   const [main, ...others] = PHONES

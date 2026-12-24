@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('畫面', () => {
-  it('首頁最明顯的按鈕是「我可以申請嗎？」，下面是四張入口卡片', async () => {
+  it('首頁最明顯的按鈕是「我可以申請嗎？」，下面是五張入口卡片', async () => {
     await goto('#/')
     render(<App />)
     const cta = document.querySelector('.hero .cta')!
@@ -29,7 +29,7 @@ describe('畫面', () => {
     expect(cta.textContent).toContain('我可以申請嗎？')
     expect(screen.queryByText('從頭重新回答')).toBeNull()
     const links = Array.from(document.querySelectorAll('.qcard')).map((a) => a.getAttribute('href'))
-    expect(links).toEqual(['#/apply', '#/carer', '#/disability', '#/resources'])
+    expect(links).toEqual(['#/apply', '#/levels', '#/carer', '#/disability', '#/resources'])
     expect(screen.queryByText('巴氏量表自我檢查')).toBeNull()
   })
 
@@ -167,6 +167,21 @@ describe('費用試算畫面', () => {
     expect(screen.getAllByText('104 元').length).toBeGreaterThan(0)
     expect(screen.getAllByText('546 元').length).toBeGreaterThan(0)
   })
+  it('一次只看一種服務，從算算看進來會打開那一種', async () => {
+    Element.prototype.scrollIntoView = () => {} // 測試環境沒有這個功能
+    useStore.getState().resetCost()
+    await goto('#/services')
+    render(<App />)
+    const link = [...document.querySelectorAll<HTMLAnchorElement>('.calc-link')][1]
+    fireEvent.click(link)
+    cleanup()
+    await goto('#/cost')
+    render(<App />)
+    const shown = () => [...document.querySelectorAll('.cost-tab')].filter((e) => !(e as HTMLElement).hidden).map((e) => e.id)
+    expect(shown()).toEqual(['cost-transport'])
+    fireEvent.click(screen.getByText(/接著看喘息服務/))
+    expect(shown()).toEqual(['cost-respite'])
+  })
   it('有外籍看護時不列居家服務', async () => {
     useStore.getState().resetCost()
     useStore.getState().setCost({ foreignCarer: true })
@@ -210,7 +225,7 @@ describe('剩餘額度與已選清單', () => {
     expect(screen.getAllByText(/超過額度 3,480 元/).length).toBeGreaterThan(0)
     expect(screen.getAllByText('日間照顧中心（全天）').length).toBeGreaterThan(1) // 清單裡也有
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/本月額度剩/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/還剩/).length).toBeGreaterThan(0)
   })
 })
 
@@ -309,5 +324,47 @@ describe('結果頁的按鈕', () => {
     await goto('#/saved')
     click('刪除')
     expect(screen.getByText(/還沒有存任何結果/)).toBeTruthy()
+  })
+})
+
+describe('依長照等級找服務', () => {
+  const open = async (label: string) => {
+    await goto('#/levels')
+    render(<App />)
+    click(label)
+    return document.querySelector('main')!.textContent!
+  }
+
+  it('每一級的額度和等級限制', async () => {
+    for (const [level, care, respite, facility, bathCar] of [
+      ['2', '10,020 元', '32,340 元', false, false],
+      ['4', '18,580 元', '32,340 元', true, false],
+      ['5', '24,100 元', '32,340 元', true, true],
+      ['8', '36,180 元', '48,510 元', true, true],
+    ] as const) {
+      const text = await open(level)
+      expect(text).toContain(`每月最多 ${care}`)
+      expect(text).toContain(`每年最多 ${respite}`)
+      expect(text.includes('需要長期住機構')).toBe(facility)
+      expect(text.includes('到宅沐浴車：把浴缸搬到家裡')).toBe(bathCar)
+      cleanup()
+    }
+  })
+
+  it('第 1 級和還不知道，不顯示補助額度', async () => {
+    expect(await open('1')).toContain('要第 2 級以上才有')
+    cleanup()
+    expect(await open('還不知道')).toContain('長照等級不能自己算')
+  })
+
+  it('全部對照列出 1 到 8 級', async () => {
+    expect(await open('全部對照')).toContain('8 級36,180')
+    expect(document.querySelectorAll('.level-table tbody tr')).toHaveLength(8)
+  })
+
+  it('按算算看會帶入選的等級', async () => {
+    await open('7')
+    fireEvent.click(screen.getAllByText(/算算看/)[0])
+    expect(useStore.getState().cost.level).toBe(7)
   })
 })
