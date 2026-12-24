@@ -1863,18 +1863,23 @@ details.items[open] > summary::before,
 .pay-table {
   font-size: clamp(16px, 4.6vw, 0.95rem);
 }
-@media (max-width: 379px) {
+@media (max-width: 479px) {
   .pay-table th,
   .pay-table td {
     padding: 0.4rem 0.2rem;
   }
-  .pay-table th {
-    word-break: break-all;
+  .pay-table .num {
+    white-space: normal;
   }
+  html[data-font='xlarge'] .seg-7 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 379px) {
   .seg-7,
   .level-seg {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.4rem;
+    gap: 0.25rem;
   }
   .seg-7 button,
   .level-seg button {
