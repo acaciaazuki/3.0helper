@@ -568,7 +568,7 @@ function QuotaBar({ limit, used, period }: { limit: number; used: number; period
     <div className={`quota quota-${tone}`}>
       <div className="quota-text">
         <span>
-          {period}額度剩 <strong>{money(remaining)}</strong>
+          還剩 <strong>{money(remaining)}</strong>
         </span>
         <span className="small">
           共 {money(limit)}

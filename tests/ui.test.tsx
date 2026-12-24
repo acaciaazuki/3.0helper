@@ -225,7 +225,7 @@ describe('剩餘額度與已選清單', () => {
     expect(screen.getAllByText(/超過額度 3,480 元/).length).toBeGreaterThan(0)
     expect(screen.getAllByText('日間照顧中心（全天）').length).toBeGreaterThan(1) // 清單裡也有
     expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/本月額度剩/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/還剩/).length).toBeGreaterThan(0)
   })
 })
 
