@@ -41,8 +41,8 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
               如果他因為疾病或受傷，身體或心智長期不方便，可以先
               <a href="#/disability">看看能不能申請身心障礙證明</a>。有證明就可以申請長照。
             </li>
-            <li>如果不確定，打 1966 長照專線問問看。</li>
-            <li>家裡附近的「社區照顧關懷據點」有共餐、健康活動，可以問里長或 1966。</li>
+            <li>如果不確定，打 1966 長照專線（前 5 分鐘免費）問問看。</li>
+            <li>家裡附近的「社區照顧關懷據點」有共餐、健康活動，可以問里長或 1966（前 5 分鐘免費）。</li>
           </ul>
           <CallButton number="1966" label="打 1966 長照專線" />
         </Card>
@@ -55,7 +55,7 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
               </p>
             ) : (
               <p>
-                <strong>打 1966 申請：</strong>電話會轉到你住的縣市的長照管理中心，之後會有照管專員（政府派來家裡評估的人）到家評估，評估不用錢。
+                <strong>打 1966 申請（前 5 分鐘免費）：</strong>電話會轉到你住的縣市的長照管理中心，之後會有照管專員（政府派來家裡評估的人）到家評估，評估不用錢。
               </p>
             )}
             {a.inHospital !== 'yes' && <CallButton number="1966" label="打 1966 申請長照" />}

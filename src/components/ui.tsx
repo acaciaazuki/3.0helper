@@ -8,6 +8,7 @@ export function CallButton({ number, dial, label }: { number: string; dial?: str
   return (
     <a className="btn btn-call" href={`tel:${dial ?? number}`}>
       <span aria-hidden="true">📞</span> {label ?? `打 ${number}`}
+      {number === '1966' && <span className="free-note">（前 5 分鐘免費）</span>}
     </a>
   )
 }

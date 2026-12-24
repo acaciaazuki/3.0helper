@@ -36,7 +36,7 @@ export function HomeScreen() {
         ))}
       </nav>
       <p className="home-more">
-        不知道從哪裡開始？直接打 <a href="tel:1966">長照專線 1966</a>，或看<a href="#/resources">常用電話和補助</a>。
+        不知道從哪裡開始？直接打 <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>，或看<a href="#/resources">常用電話和補助</a>。
       </p>
     </div>
   )

@@ -23,7 +23,7 @@ export function SummaryScreen() {
   return (
     <div className="summary">
       <h1 className="page-title">我的長照申請小抄</h1>
-      <p className="intro no-print">打 1966 的時候看著講，也可以印出來，或用手機拍下來傳給家人。</p>
+      <p className="intro no-print">打 1966（前 5 分鐘免費）的時候看著講，也可以印出來，或用手機拍下來傳給家人。</p>
 
       {!answeredAnything && (
         <p className="note no-print">

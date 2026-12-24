@@ -71,7 +71,7 @@ export function ResourcesScreen() {
             </li>
           ))}
         </ul>
-        <p className="small">地圖會用你手機的位置找附近的地點。是不是政府特約單位，請再打 1966 確認。</p>
+        <p className="small">地圖會用你手機的位置找附近的地點。是不是政府特約單位，請再打 1966（前 5 分鐘免費）確認。</p>
       </section>
 
       <section className="res-section">

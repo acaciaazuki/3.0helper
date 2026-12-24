@@ -53,7 +53,7 @@ function BarthelResult({ a, restart }: { a: Answers; restart: () => void }) {
         <ul className="bullets">
           <li>滿 80 歲的長者申請外籍看護，現在不用做巴氏量表。</li>
           <li>未滿 80 歲，要由醫院團隊判斷「需要全天候照顧」才能申請。以前常用 35 分以下當參考，但現在以醫院團隊的整體評估為準。</li>
-          <li>不論分數多少，只要生活上需要人幫忙，都可以打 1966 申請長照評估。</li>
+          <li>不論分數多少，只要生活上需要人幫忙，都可以打 1966（前 5 分鐘免費）申請長照評估。</li>
         </ul>
         <a className="btn btn-secondary" href="#/carer">
           看看能不能請外籍看護

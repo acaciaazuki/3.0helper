@@ -1571,3 +1571,8 @@ details.items {
 .anchor {
   scroll-margin-top: 96px;
 }
+.free-note {
+  font-size: 0.85em;
+  font-weight: 600;
+  margin-left: 0.2em;
+}
