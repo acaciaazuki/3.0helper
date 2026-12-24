@@ -37,6 +37,14 @@ export const COST_FOCUS_KEY = 'costFocus'
 
 const AIDS_RATE: Record<Income, number> = { low: 0, mid: 0.1, general: 0.3 }
 
+type Tab = 'cost-care' | 'cost-transport' | 'cost-respite' | 'cost-aids'
+const TABS: { id: Tab; name: string; per: string }[] = [
+  { id: 'cost-care', name: '照顧服務', per: '每月算' },
+  { id: 'cost-transport', name: '交通接送', per: '每月算' },
+  { id: 'cost-respite', name: '喘息服務', per: '每年算' },
+  { id: 'cost-aids', name: '輔具', per: '3 年算一次' },
+]
+
 export function CostScreen() {
   const cost = useStore((s) => s.cost)
   const ltc = useStore((s) => s.answers.ltc)
@@ -61,11 +69,13 @@ export function CostScreen() {
   const commonCodes = commonItems.map((it) => it.code)
   const moreUsed = usableCare.some((it) => !commonCodes.includes(it.code) && (cost.care[it.code] ?? 0) > 0)
 
+  // 一次只看一種服務；從其他頁按「算算看」進來時，直接打開那一種
+  const [tab, setTab] = useState<Tab>(() => TABS.find((t) => t.id === sessionStorage.getItem(COST_FOCUS_KEY))?.id ?? 'cost-care')
+  const goTo = () => document.getElementById('cost-tabs')?.scrollIntoView({ block: 'start' })
   useEffect(() => {
-    const id = sessionStorage.getItem(COST_FOCUS_KEY)
-    if (!id) return
+    if (!sessionStorage.getItem(COST_FOCUS_KEY)) return
     sessionStorage.removeItem(COST_FOCUS_KEY)
-    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 80)
+    const t = window.setTimeout(goTo, 80)
     return () => window.clearTimeout(t)
   }, [])
   const care = split(sumItems(usableCare, cost.care, remote), careLimit, CARE_RATE[income])
@@ -123,6 +133,13 @@ export function CostScreen() {
       lines: cost.aids > 0 ? [{ key: 'aids', name: '輔具總價', detail: '', amount: cost.aids }] : [],
     },
   ]
+  const picked: Record<Tab, number> = {
+    'cost-care': linesOf(usableCare, cost.care).length,
+    'cost-transport': transport && transport.total > 0 ? 1 : 0,
+    'cost-respite': linesOf(RESPITE_ITEMS, cost.respite).length,
+    'cost-aids': cost.aids > 0 ? 1 : 0,
+  }
+  const next = TABS[TABS.findIndex((t) => t.id === tab) + 1]
   const panel = <SelectedPanel panels={panels} monthlyPay={monthlyPay} />
 
   return (
@@ -133,7 +150,7 @@ export function CostScreen() {
       <p className="intro">先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</p>
 
       <Card title="1. 他的狀況">
-        <Field label="長照等級" help="長照等級分 1 到 8 級，數字越大代表越需要照顧，由照管專員（政府派來家裡評估的人）到家評估後告訴你。還沒評估可以先選一個試試看：大約第 2–3 級是輕度、第 4–6 級是中度、第 7–8 級是重度。">
+        <Field label="長照等級" help="數字越大，代表越需要照顧。還沒評估可以先選一個試試看：2–3 級大約是輕度，4–6 級是中度，7–8 級是重度。">
           <div className="seg seg-7" role="group" aria-label="長照等級">
             {LEVELS.map((l) => (
               <button key={l} type="button" aria-pressed={level === l} onClick={() => setCost({ level: l })}>
@@ -143,7 +160,7 @@ export function CostScreen() {
           </div>
         </Field>
         <Field label="家裡的經濟狀況" help="影響自己付的比例，不影響補助的總額度。">
-          <div className="seg seg-col" role="group" aria-label="經濟狀況">
+          <div className="seg seg-3" role="group" aria-label="經濟狀況">
             {(Object.keys(INCOME_LABEL) as Income[]).map((k) => (
               <button key={k} type="button" aria-pressed={income === k} onClick={() => setCost({ income: k })}>
                 {INCOME_LABEL[k]}
@@ -151,32 +168,37 @@ export function CostScreen() {
             ))}
           </div>
         </Field>
-        <Field label="住在原住民族地區或離島嗎？" help="這些地方的服務價格比較高（約多 20%）。">
+        <div className="field-pair">
+        <Field label="住在原住民族地區或離島嗎？" help="這些地方的價格大約多 20%。">
           <YesNo value={remote} onChange={(v) => setCost({ remote: v })} />
         </Field>
-        <Field label="家裡有請外籍看護嗎？">
+        <Field label="家裡有請外籍看護嗎？" help="有請的話，照顧服務的額度會變少。">
           <YesNo value={foreignCarer} onChange={(v) => setCost({ foreignCarer: v })} />
         </Field>
+        </div>
       </Card>
 
+      <h2 className="cost-step" id="cost-tabs">2. 選要用的服務</h2>
+      <div className="cost-tabs no-print" role="group" aria-label="選一種服務">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
+            <strong>{t.name}</strong>
+            <span>{picked[t.id] > 0 ? '✓ 已選' : t.per}</span>
+          </button>
+        ))}
+      </div>
 
-      <div id="cost-care" className="anchor" />
-      <Card title="2. 照顧及專業服務（每個月）">
+
+      <div id="cost-care" className="cost-tab" hidden={tab !== 'cost-care'}>
+      <Card title="照顧及專業服務（每個月）">
         <LimitLine amount={careLimit} per="月" note={`第 ${level} 級${foreignCarer ? `，有請外籍看護只能用 ${money(CARE_LIMIT[level])} 的 30%` : ''}；額度內自己付 ${pct(CARE_RATE[income])}`} />
-        <p className="howto">「照顧及專業服務」裡有很多種服務，按 ＋ 選擇、按 − 刪除，就會算出金額。</p>
-        <QuotaBar limit={careLimit} used={care.total} period="本月" />
+        <p>按 ＋ 選服務和次數，按 − 減少。</p>
         {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
-        {!foreignCarer && (
-          <p className="small">
-            想知道照顧服務員（照服員）能做什麼、不能做什麼，請看<a href="#/services">長照有哪些服務</a>。
-          </p>
-        )}
         <ItemList
           title="常用的服務"
           items={commonItems}
           counts={cost.care}
           remote={remote}
-          per="每月"
           onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
         />
         <details className="more-services" open={moreUsed}>
@@ -191,7 +213,6 @@ export function CostScreen() {
                 items={items}
                 counts={cost.care}
                 remote={remote}
-                per="每月"
                 collapsible
                 defaultOpen={items.some((it) => (cost.care[it.code] ?? 0) > 0)}
                 onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
@@ -203,29 +224,24 @@ export function CostScreen() {
             items={communityItems(level).filter((it) => !it.code.startsWith('BB'))}
             counts={cost.care}
             remote={remote}
-            per="每月"
             collapsible
             defaultOpen={communityItems(level).some((it) => !it.code.startsWith('BB') && (cost.care[it.code] ?? 0) > 0)}
             onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
           />
         </details>
+        {!foreignCarer && (
+          <p className="small">
+            照顧服務員（照服員）能做什麼、不能做什麼，請看<a href="#/services">長照有哪些服務</a>。
+          </p>
+        )}
         <SplitBox s={care} rate={CARE_RATE[income]} limit={careLimit} period="每月" />
       </Card>
+      </div>
 
-      <div id="cost-transport" className="anchor" />
-      <Card title="3. 交通接送（每個月）">
-        <p>載去看醫生、復健或洗腎。</p>
-        <div className="fare-help">
-          <p className="field-label">一趟車資要多少？</p>
-          <ul className="bullets">
-            <li>每趟車資由各縣市政府自己訂，大多是照距離算，很多縣市是用計程車跳表的價錢來算。</li>
-            <li>
-              例如<strong>桃園市</strong>：用 Google 地圖算家裡到醫院的最短距離，照計程車的價錢算出來，再乘 1.2 倍；跟別人共乘再打 7 折。
-            </li>
-            <li>所以可以先想：坐計程車從家裡到醫院大約多少錢，就差不多是一趟的車資。</li>
-            <li>最準的是問個案管理員（幫你安排服務的人）或交通接送單位，也可以打 1966（前 5 分鐘免費）問。</li>
-          </ul>
-        </div>
+      <div id="cost-transport" className="cost-tab" hidden={tab !== 'cost-transport'}>
+      <Card title="交通接送（每個月）">
+        <p>載去看醫生、復健或洗腎。選縣市，再填車資和趟數。</p>
+        <div className="field-trio">
         <Field label="住在哪個縣市？">
           <select
             className="select"
@@ -240,6 +256,13 @@ export function CostScreen() {
             ))}
           </select>
         </Field>
+        <Field label="單趟車資">
+          <NumberInput value={cost.tripPrice} unit="元" onChange={(v) => setCost({ tripPrice: v })} />
+        </Field>
+        <Field label="每個月幾趟？（來回算 2 趟）">
+          <Stepper value={cost.trips} unit="趟" onChange={(v) => setCost({ trips: v })} />
+        </Field>
+        </div>
         {county?.remoteTowns && (
           <Field label={`住在這些鄉鎮嗎？${county.remoteTowns.join('、')}`}>
             <YesNo value={cost.remoteTown} onChange={(v) => setCost({ remoteTown: v })} />
@@ -253,40 +276,44 @@ export function CostScreen() {
             note={`第 ${zone} 區；額度內自己付 ${pct(TRANSPORT_RATE[zone][income])}`}
           />
         )}
-        {transport && zone && <QuotaBar limit={TRANSPORT_LIMIT[zone]} used={transport.total} period="本月" />}
-        <Field label="單趟車資">
-          <NumberInput value={cost.tripPrice} unit="元" onChange={(v) => setCost({ tripPrice: v })} />
-        </Field>
-        <Field label="每個月幾趟？" help="去醫院再回家算 2 趟。">
-          <Stepper value={cost.trips} unit="趟" onChange={(v) => setCost({ trips: v })} />
-        </Field>
+        <details className="fold">
+          <summary>不知道一趟車資要多少？</summary>
+          <ul className="bullets">
+            <li>每趟車資由各縣市政府自己訂，大多是照距離算，很多縣市是用計程車跳表的價錢來算。</li>
+            <li>
+              例如<strong>桃園市</strong>：用 Google 地圖算家裡到醫院的最短距離，照計程車的價錢算出來，再乘 1.2 倍；跟別人共乘再打 7 折。
+            </li>
+            <li>所以可以先想：坐計程車從家裡到醫院大約多少錢，就差不多是一趟的車資。</li>
+            <li>最準的是問個案管理員（幫你安排服務的人）或交通接送單位，也可以打 1966（前 5 分鐘免費）問。</li>
+          </ul>
+        </details>
         {transport && zone ? (
           <SplitBox s={transport} rate={TRANSPORT_RATE[zone][income]} limit={TRANSPORT_LIMIT[zone]} period="每月" />
         ) : (
           <p className="note">選好縣市就會算出來。</p>
         )}
       </Card>
+      </div>
 
-      <div id="cost-respite" className="anchor" />
-      <Card title="4. 喘息服務（每一年）">
+      <div id="cost-respite" className="cost-tab" hidden={tab !== 'cost-respite'}>
+      <Card title="喘息服務（每一年）">
         <LimitLine amount={rLimit} per="年" note={`第 ${level} 級；額度內自己付 ${pct(RESPITE_RATE[income])}`} />
-        <p className="howto">讓照顧的家人休息。「喘息服務」裡有多種方式，按 ＋ 選擇、按 − 刪除，就會算出金額。</p>
-        <QuotaBar limit={rLimit} used={respite.total} period="今年" />
+        <p>讓照顧的家人休息。按 ＋ 選方式和次數，按 − 減少。</p>
         <ItemList
           title="喘息的方式"
           items={RESPITE_ITEMS}
           counts={cost.respite}
           remote={remote}
-          per="每年"
           onChange={(code, n) => setCost({ respite: { ...cost.respite, [code]: n } })}
         />
         <SplitBox s={respite} rate={RESPITE_RATE[income]} limit={rLimit} period="每年" />
       </Card>
+      </div>
 
-      <div id="cost-aids" className="anchor" />
-      <Card title="5. 輔具和居家無障礙（每 3 年）">
-        <Field label="選哪一組補助？" help="兩組只能擇一。第二組從 115 年 7 月起，含智慧科技輔具租賃，但居家無障礙改善 3 年最多 2 萬元。">
-          <div className="seg seg-col" role="group" aria-label="輔具補助組別">
+      <div id="cost-aids" className="cost-tab" hidden={tab !== 'cost-aids'}>
+      <Card title="輔具和居家無障礙（每 3 年）">
+        <Field label="選哪一組補助？" help="兩組只能選一組。第二組可以租智慧科技輔具，但居家無障礙改善 3 年最多 2 萬元。">
+          <div className="seg seg-2" role="group" aria-label="輔具補助組別">
             <button type="button" aria-pressed={(cost.aidsGroup ?? 1) === 1} onClick={() => setCost({ aidsGroup: 1 })}>
               第一組：3 年 40,000 元（一般輔具、居家無障礙）
             </button>
@@ -299,16 +326,30 @@ export function CostScreen() {
           amount={AIDS_LIMIT}
           per="3年"
           estimate={Math.floor(AIDS_LIMIT * AIDS_RATE[income])}
-          note={`輪椅、助行器、洗澡椅、扶手、斜坡等；額度內自己付 ${pct(AIDS_RATE[income])}。每項輔具另有補助上限，以輔具單位報價和核定為準`}
+          note={`額度內自己付 ${pct(AIDS_RATE[income])}`}
         />
-        <QuotaBar limit={AIDS_LIMIT} used={aids.total} period="3 年內" />
-        <Field label="輔具總價">
+        <Field label="輔具總價" help="輪椅、助行器、洗澡椅、扶手、斜坡等加起來。每一項另有補助上限，以核定為準。">
           <NumberInput value={cost.aids} unit="元" onChange={(v) => setCost({ aids: v })} />
         </Field>
         <SplitBox s={aids} rate={AIDS_RATE[income]} limit={AIDS_LIMIT} period="3 年內" />
       </Card>
+      </div>
 
-      <Card title="注意事項">
+      {next && (
+        <button
+          type="button"
+          className="btn btn-secondary no-print"
+          onClick={() => {
+            setTab(next.id)
+            goTo()
+          }}
+        >
+          接著看{next.name} →
+        </button>
+      )}
+
+      <details className="fold fold-card">
+        <summary>注意事項</summary>
         <ol className="formula">
           <li>照顧及專業服務的補助額度，當月沒用完可以保留 6 個月。</li>
           <li>
@@ -320,16 +361,17 @@ export function CostScreen() {
           <li>陪同就醫（BA14）不包含定期復健和洗腎。</li>
           <li>日間照顧、家庭托顧的價格依長照等級（第 2 到 8 級）不同，會照你選的等級自動計算。</li>
         </ol>
-      </Card>
+      </details>
 
-      <Card title="怎麼算的">
+      <details className="fold fold-card">
+        <summary>錢是怎麼算的？</summary>
         <ol className="formula">
           <li>服務總價 ＝ 每項服務的價格 × 次數，全部加起來。</li>
           <li>額度內的部分：政府補助，自己只付「自付比例」那一份（不到 1 元的部分不算）。</li>
           <li>超過額度的部分：要全部自己付。</li>
         </ol>
         <p className="small">價格是長期照顧服務申請及給付辦法目前公告的支付價格。實際次數、等級和費用，以照管專員和個案管理員核定的照顧計畫為準。</p>
-      </Card>
+      </details>
 
       <div className="result-actions no-print">
         <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
@@ -431,7 +473,6 @@ function ItemList(props: {
   items: Item[]
   counts: Record<string, number>
   remote: boolean
-  per: string
   collapsible?: boolean
   defaultOpen?: boolean
   onChange: (code: string, n: number) => void
@@ -439,21 +480,18 @@ function ItemList(props: {
   const list = (
     <ul>
       {props.items.map((it) => (
-        <li key={it.code}>
-          <div className="item-head">
+        <li key={it.code} className={(props.counts[it.code] ?? 0) > 0 ? 'item-row picked' : 'item-row'}>
+          <div className="item-text">
             <strong>{it.name}</strong>
-            <span className="item-price">
-              {money(priceOf(it, props.remote))}／{it.unit}
-            </span>
+            <p>
+              {it.desc}
+              <span className="item-code-small">（代碼 {it.displayCode ?? it.code}）</span>
+            </p>
           </div>
-          <p className="small">
-            {it.desc}
-            <span className="item-code-small">（代碼 {it.displayCode ?? it.code}）</span>
-          </p>
-          <div className="item-count">
-            <span>{props.per}</span>
-            <Stepper value={props.counts[it.code] ?? 0} unit="次" onChange={(n) => props.onChange(it.code, n)} />
-          </div>
+          <span className="item-price">
+            {money(priceOf(it, props.remote))}／{it.unit}
+          </span>
+          <Stepper value={props.counts[it.code] ?? 0} unit="次" onChange={(n) => props.onChange(it.code, n)} />
         </li>
       ))}
     </ul>
@@ -477,37 +515,31 @@ function ItemList(props: {
 }
 
 function SplitBox({ s, rate, limit, period }: { s: Split; rate: number; limit: number; period: string }) {
+  if (s.total === 0) {
+    return (
+      <p className="split-empty" aria-live="polite">
+        選好以後，這裡會算出{period}自己要付多少。
+      </p>
+    )
+  }
   return (
     <div className="split" aria-live="polite">
-      <div className="split-row">
-        <span>服務總價</span>
-        <strong>{money(s.total)}</strong>
-      </div>
-      <div className="split-row gov">
-        <span>政府補助</span>
-        <strong>{money(s.gov)}</strong>
-      </div>
-      <div className="split-row">
-        <span>自己付（{pct(rate)}）</span>
-        <strong>{money(s.copay)}</strong>
-      </div>
-      {s.over > 0 && (
-        <div className="split-row over">
-          <span>超過額度要自費</span>
-          <strong>{money(s.over)}</strong>
-        </div>
-      )}
-      <div className="split-row pay">
-        <span>{period}自己總共付</span>
-        <strong>{money(s.pay)}</strong>
-      </div>
-      {s.total > 0 && (
-        <p className="small">
-          {s.over > 0
-            ? `超過額度 ${money(limit)} 了，超過的 ${money(s.over)} 要全額自費。`
-            : `還剩 ${money(limit - s.covered)} 的額度可以用。`}
+      <div className="split-cells">
+        <p>
+          服務總價 <strong>{money(s.total)}</strong>
         </p>
-      )}
+        <p className="gov">
+          政府補助 <strong>{money(s.gov)}</strong>
+        </p>
+        <p className="pay">
+          {period}自己付 <strong>{money(s.pay)}</strong>
+        </p>
+      </div>
+      <p className="split-more">
+        {s.over > 0
+          ? `額度內自己付 ${pct(rate)}，是 ${money(s.copay)}；超過額度的 ${money(s.over)} 要全部自己付。`
+          : `自己付 ${pct(rate)}，還剩 ${money(limit - s.covered)} 的額度可以用。`}
+      </p>
     </div>
   )
 }
@@ -568,8 +600,8 @@ function SelectedPanel({ panels, monthlyPay }: { panels: Panel[]; monthlyPay: nu
       <p className="selected-total">
         每月自己付 <strong>{money(monthlyPay)}</strong>
       </p>
-      <p className="small">照顧及專業服務＋交通接送；喘息和輔具另外列在下面。</p>
-      {!anything && <p className="small">還沒選服務。按服務旁邊的 ＋ 就會出現在這裡。</p>}
+      <p className="small">照顧服務加交通接送。喘息和輔具分開算。</p>
+      {!anything && <p className="small">還沒選服務，按 ＋ 就會列在這裡。</p>}
       {panels.map((p) => (
         <section key={p.title} className="selected-group">
           <h3>
@@ -605,11 +637,11 @@ function LimitLine({ amount, per, estimate, note }: { amount: number; per: strin
   return (
     <div className="limit-line">
       <p>
-        政府補助上限：<strong>{amount.toLocaleString('zh-TW')} 元／{per}</strong>
+        政府補助上限 <strong>{amount.toLocaleString('zh-TW')} 元／{per}</strong>
       </p>
       {estimate !== undefined && (
         <p>
-          自負額推估：<strong>{estimate.toLocaleString('zh-TW')} 元／{per}</strong>
+          自負額推估 <strong>{estimate.toLocaleString('zh-TW')} 元／{per}</strong>
           <span className="small">（用滿額度時）</span>
         </p>
       )}
