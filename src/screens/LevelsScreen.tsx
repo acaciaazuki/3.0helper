@@ -121,7 +121,7 @@ function LevelDetail({ level }: { level: Level }) {
   return (
     <>
       <h2 className="level-heading">第 {level} 級可以用的服務</h2>
-      <p className="intro">下面是政府補助的上限。額度內自己付一小部分，低收入戶、中低收入戶不用付。</p>
+      <p className="intro">下面是政府補助的上限。在額度內，自己只要付一部分，低收入戶、中低收入戶不用付。超過額度就要全部自己付。</p>
 
       <Card title="1. 照顧及專業服務">
         <p className="level-quota">
