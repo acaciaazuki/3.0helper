@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Card, Sources } from '../components/ui'
 import {
   CARE_GROUPS,
@@ -28,6 +28,12 @@ import {
 import { SOURCES } from '../data/meta'
 import { useStore } from '../store'
 
+/** 首先列出的常用服務：洗澡、備餐、基本日常照顧 */
+const COMMON_CODES = ['BA07', 'BA05', 'BA02']
+
+/** 從其他頁按「算算看」進來時，要捲到哪一區 */
+export const COST_FOCUS_KEY = 'costFocus'
+
 const AIDS_LIMITS = { 1: 40000, 2: 60000 } as const
 const AIDS_RATE: Record<Income, number> = { low: 0, mid: 0.1, general: 0.3 }
 
@@ -47,6 +53,21 @@ export function CostScreen() {
   const usable = (it: Item) => !(foreignCarer && it.homeCare) && availableAt(it, level)
   const usableCare = careItems.filter(usable)
   const careLimit = careLimitFor(level, foreignCarer)
+  // 最常用的：洗澡、備餐、日常照顧，加上日間照顧
+  const commonItems = [
+    ...CARE_GROUPS.flatMap((g) => g.items).filter((it) => COMMON_CODES.includes(it.code) && usable(it)),
+    ...communityItems(level).filter((it) => it.code.startsWith('BB')),
+  ]
+  const commonCodes = commonItems.map((it) => it.code)
+  const moreUsed = usableCare.some((it) => !commonCodes.includes(it.code) && (cost.care[it.code] ?? 0) > 0)
+
+  useEffect(() => {
+    const id = sessionStorage.getItem(COST_FOCUS_KEY)
+    if (!id) return
+    sessionStorage.removeItem(COST_FOCUS_KEY)
+    const t = window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 80)
+    return () => window.clearTimeout(t)
+  }, [])
   const care = split(sumItems(usableCare, cost.care, remote), careLimit, CARE_RATE[income])
 
   // 交通接送（每月）
@@ -112,7 +133,7 @@ export function CostScreen() {
       <p className="intro">先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</p>
 
       <Card title="1. 他的狀況">
-        <Field label="長照等級" help="照管專員到家評估後會告訴你。還沒評估可以先選一個試試看：大約第 2–3 級是輕度、第 4–6 級是中度、第 7–8 級是重度。">
+        <Field label="長照等級" help="長照等級分 1 到 8 級，數字越大代表越需要照顧，由照管專員（政府派來家裡評估的人）到家評估後告訴你。還沒評估可以先選一個試試看：大約第 2–3 級是輕度、第 4–6 級是中度、第 7–8 級是重度。">
           <div className="seg seg-7" role="group" aria-label="長照等級">
             {LEVELS.map((l) => (
               <button key={l} type="button" aria-pressed={level === l} onClick={() => setCost({ level: l })}>
@@ -139,6 +160,7 @@ export function CostScreen() {
       </Card>
 
 
+      <div id="cost-care" className="anchor" />
       <Card title="2. 照顧及專業服務（每個月）">
         <LimitLine amount={careLimit} per="月" note={`第 ${level} 級${foreignCarer ? `，有請外籍看護只能用 ${money(CARE_LIMIT[level])} 的 30%` : ''}；額度內自己付 ${pct(CARE_RATE[income])}`} />
         <p className="howto">「照顧及專業服務」裡有很多種服務，按 ＋ 選擇、按 − 刪除，就會算出金額。</p>
@@ -146,39 +168,64 @@ export function CostScreen() {
         {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
         {!foreignCarer && (
           <p className="small">
-            想知道照服員能做什麼、不能做什麼，請看<a href="#/services">長照有哪些服務</a>。
+            想知道照顧服務員（照服員）能做什麼、不能做什麼，請看<a href="#/services">長照有哪些服務</a>。
           </p>
         )}
-        {CARE_GROUPS.map((g, i) => {
-          const items = g.items.filter(usable)
-          if (!items.length) return null
-          return (
-            <ItemList
-              key={g.id}
-              title={g.title}
-              items={items}
-              counts={cost.care}
-              remote={remote}
-              per="每月"
-              collapsible
-              defaultOpen={i === 0 || items.some((it) => (cost.care[it.code] ?? 0) > 0)}
-              onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
-            />
-          )
-        })}
         <ItemList
-          title={`日間照顧、家庭托顧（第 ${level} 級的價格）`}
-          items={communityItems(level)}
+          title="常用的服務"
+          items={commonItems}
           counts={cost.care}
           remote={remote}
           per="每月"
           onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
         />
+        <details className="more-services" open={moreUsed}>
+          <summary>更多服務（陪看醫生、代購、復健、身體照顧等）</summary>
+          {CARE_GROUPS.map((g) => {
+            const items = g.items.filter(usable).filter((it) => !COMMON_CODES.includes(it.code))
+            if (!items.length) return null
+            return (
+              <ItemList
+                key={g.id}
+                title={g.title}
+                items={items}
+                counts={cost.care}
+                remote={remote}
+                per="每月"
+                collapsible
+                defaultOpen={items.some((it) => (cost.care[it.code] ?? 0) > 0)}
+                onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
+              />
+            )
+          })}
+          <ItemList
+            title={`日照、家托的其他項目（第 ${level} 級的價格）`}
+            items={communityItems(level).filter((it) => !it.code.startsWith('BB'))}
+            counts={cost.care}
+            remote={remote}
+            per="每月"
+            collapsible
+            defaultOpen={communityItems(level).some((it) => !it.code.startsWith('BB') && (cost.care[it.code] ?? 0) > 0)}
+            onChange={(code, n) => setCost({ care: { ...cost.care, [code]: n } })}
+          />
+        </details>
         <SplitBox s={care} rate={CARE_RATE[income]} limit={careLimit} period="每月" />
       </Card>
 
+      <div id="cost-transport" className="anchor" />
       <Card title="3. 交通接送（每個月）">
-        <p>載去看醫生、復健或洗腎。每趟車資由各縣市政府公告，依距離不同，請先問 1966 或交通接送單位，再填進來算。</p>
+        <p>載去看醫生、復健或洗腎。</p>
+        <div className="fare-help">
+          <p className="field-label">一趟車資要多少？</p>
+          <ul className="bullets">
+            <li>每趟車資由各縣市政府自己訂，大多是照距離算，很多縣市是用計程車跳表的價錢來算。</li>
+            <li>
+              例如<strong>桃園市</strong>：用 Google 地圖算家裡到醫院的最短距離，照計程車的價錢算出來，再乘 1.2 倍；跟別人共乘再打 7 折。
+            </li>
+            <li>所以可以先想：坐計程車從家裡到醫院大約多少錢，就差不多是一趟的車資。</li>
+            <li>最準的是問個案管理員（幫你安排服務的人）或交通接送單位，也可以打 1966 問。</li>
+          </ul>
+        </div>
         <Field label="住在哪個縣市？">
           <select
             className="select"
@@ -220,6 +267,7 @@ export function CostScreen() {
         )}
       </Card>
 
+      <div id="cost-respite" className="anchor" />
       <Card title="4. 喘息服務（每一年）">
         <LimitLine amount={rLimit} per="年" note={`第 ${level} 級；額度內自己付 ${pct(RESPITE_RATE[income])}`} />
         <p className="howto">讓照顧的家人休息。「喘息服務」裡有多種方式，按 ＋ 選擇、按 − 刪除，就會算出金額。</p>
@@ -235,6 +283,7 @@ export function CostScreen() {
         <SplitBox s={respite} rate={RESPITE_RATE[income]} limit={rLimit} period="每年" />
       </Card>
 
+      <div id="cost-aids" className="anchor" />
       <Card title="5. 輔具和居家無障礙（每 3 年）">
         <Field label="選哪一組補助？" help="兩組只能擇一。第二組從 115 年 7 月起，含智慧科技輔具租賃，但居家無障礙改善 3 年最多 2 萬元。">
           <div className="seg seg-col" role="group" aria-label="輔具補助組別">
@@ -392,14 +441,15 @@ function ItemList(props: {
       {props.items.map((it) => (
         <li key={it.code}>
           <div className="item-head">
-            <strong>
-              {it.name} <span className="item-code">{it.displayCode ?? it.code}</span>
-            </strong>
+            <strong>{it.name}</strong>
             <span className="item-price">
               {money(priceOf(it, props.remote))}／{it.unit}
             </span>
           </div>
-          <p className="small">{it.desc}</p>
+          <p className="small">
+            {it.desc}
+            <span className="item-code-small">（代碼 {it.displayCode ?? it.code}）</span>
+          </p>
           <div className="item-count">
             <span>{props.per}</span>
             <Stepper value={props.counts[it.code] ?? 0} unit="次" onChange={(n) => props.onChange(it.code, n)} />

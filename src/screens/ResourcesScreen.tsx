@@ -1,4 +1,5 @@
-import { PHONES } from '../data/meta'
+import { PHONES, SOURCES } from '../data/meta'
+import { CallButton, Sources } from '../components/ui'
 import { PhoneIcon } from '../components/Icons'
 
 const MAP_SEARCHES = [
@@ -71,6 +72,29 @@ export function ResourcesScreen() {
           ))}
         </ul>
         <p className="small">地圖會用你手機的位置找附近的地點。是不是政府特約單位，請再打 1966 確認。</p>
+      </section>
+
+      <section className="res-section">
+        <h2 className="res-title">還可以申請的補助</h2>
+        <div className="card">
+          <ul className="bullets">
+            <li>
+              <strong>中低收入老人生活津貼：</strong>65 歲以上、家裡收入和財產在標準以下，每月 3,879 元或 7,759 元。向戶籍所在地的區公所或鄉鎮市公所申請。
+            </li>
+            <li>
+              <strong>中低收入老人特別照顧津貼：</strong>已經領上面的生活津貼、失能重度、由家人在家照顧，而且沒有用居家服務也沒請看護，照顧的家人每月可以領 5,000 元。向縣市政府申請，可以先問區公所。
+            </li>
+            <li>
+              <strong>身心障礙者生活補助：</strong>有身心障礙證明、家裡收入在標準以下，可以向區公所或鄉鎮市公所申請，金額依身分和縣市不同。
+            </li>
+            <li>
+              <strong>低收入戶、中低收入戶：</strong>有這個身分，長照自己付的錢會比較少或不用付。向區公所申請。
+            </li>
+          </ul>
+          <p className="small">每個縣市還有自己的補助，條件不同。不確定可以申請什麼，打 1957 福利諮詢專線問。</p>
+          <CallButton number="1957" label="打 1957 問補助" />
+        </div>
+        <Sources list={SOURCES.subsidy} />
       </section>
 
       <section className="res-section">

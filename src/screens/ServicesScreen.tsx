@@ -1,26 +1,27 @@
 import { Card, Sources } from '../components/ui'
 import { SOURCES } from '../data/meta'
+import { COST_FOCUS_KEY } from './CostScreen'
 
 const SERVICES = [
   {
     title: '照顧及專業服務',
+    focus: 'cost-care',
     desc: '照顧服務員到家幫忙洗澡、備餐、陪看醫生、代購；去日間照顧中心或家庭托顧；治療師、營養師、護理師到家指導。',
-    limit: '每月 10,020 元（第 2 級）到 36,180 元（第 8 級）',
   },
   {
     title: '交通接送',
+    focus: 'cost-transport',
     desc: '載去看醫生、復健或洗腎。',
-    limit: '每月 1,680 到 2,400 元，依住的縣市',
   },
   {
     title: '輔具和居家無障礙',
+    focus: 'cost-aids',
     desc: '輪椅、助行器、洗澡椅、浴室扶手、斜坡等。115 年 7 月起另有智慧科技輔具租賃。',
-    limit: '每 3 年 40,000 元',
   },
   {
     title: '喘息服務',
+    focus: 'cost-respite',
     desc: '讓照顧的家人休息：請人到家代班、白天去日照中心，或短暫住進機構。',
-    limit: '每年 32,340 元（第 7、8 級 48,510 元）',
   },
 ]
 
@@ -28,7 +29,7 @@ export function ServicesScreen() {
   return (
     <div>
       <h1 className="page-title">長照有哪些服務？</h1>
-      <p className="intro">評估通過後，政府依長照等級給 4 種補助額度。額度內自己只付一小部分。</p>
+      <p className="intro">評估通過後，政府依長照等級（第 1 到 8 級，數字越大代表越需要照顧）給 4 種補助額度。額度內自己只付一小部分，每一種都可以按「算算看」。</p>
 
       <ul className="service-cards">
         {SERVICES.map((s, i) => (
@@ -37,15 +38,15 @@ export function ServicesScreen() {
               {i + 1}. {s.title}
             </h3>
             <p>{s.desc}</p>
-            <p className="service-limit">補助額度：{s.limit}</p>
+            <a className="btn btn-secondary calc-link" href="#/cost" onClick={() => sessionStorage.setItem(COST_FOCUS_KEY, s.focus)}>
+              🧮 算算看自己要付多少
+            </a>
           </li>
         ))}
       </ul>
-      <a className="btn btn-secondary" href="#/cost">
-        🧮 試算每種服務自己要付多少
-      </a>
 
       <Card title="照服員可以幫忙什麼？">
+        <p className="small">照服員就是「照顧服務員」，受過訓練、到家裡幫忙照顧的人。</p>
         <ul className="bullets">
           <li>洗澡、擦澡、洗頭、換衣服，或叫到宅沐浴車</li>
           <li>起床、上下床、上廁所、換尿布</li>
@@ -61,9 +62,9 @@ export function ServicesScreen() {
         <ul className="bullets">
           <li>醫療的事：換鼻胃管、尿管、氣切管，打針，傷口換藥，自己調整藥量或決定怎麼治療（要找醫師、護理師或藥師）</li>
           <li>全家的家事：打掃其他家人的房間、全家大掃除、照顧其他家人</li>
-          <li>照顧計畫以外的要求：借錢、代買菸酒等</li>
+          <li>照顧計畫（個管員幫你排好的服務清單）以外的要求：借錢、代買菸酒等</li>
         </ul>
-        <p className="small">照服員只做照顧計畫裡核定的項目。想多加服務，請找個案管理員調整。</p>
+        <p className="small">照服員只做照顧計畫裡核定的項目。想多加服務，請找個案管理員（幫你安排服務的人）調整。</p>
       </Card>
 
       <Card title="家裡有請外籍看護">

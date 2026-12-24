@@ -1491,3 +1491,83 @@ details.items {
   padding: 0.5rem 0.8rem;
   font-weight: 600;
 }
+
+/* 首頁三個大按鈕 */
+.big-choices {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0.5rem 0 1.5rem;
+}
+.big-choice {
+  min-height: 112px;
+  gap: 1rem;
+}
+.big-choice strong {
+  font-size: 1.35rem;
+}
+.big-choice .hub-icon {
+  flex: none;
+}
+.home-more {
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 申請小抄 */
+.summary-block h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.6rem;
+  color: var(--primary-dark);
+}
+.summary-block {
+  margin-bottom: 1rem;
+}
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.checklist li {
+  padding: 0.25rem 0;
+}
+.write-line {
+  line-height: 2.2;
+}
+@media print {
+  .summary .card {
+    box-shadow: none;
+    border: 1px solid #999;
+    break-inside: avoid;
+  }
+}
+
+/* 費用試算：常用服務在前、代碼小字 */
+.item-code-small {
+  font-size: 0.8em;
+  color: var(--muted);
+  margin-left: 0.3em;
+  white-space: nowrap;
+}
+.more-services {
+  margin: 1rem 0;
+  border-radius: 16px;
+  background: var(--mist);
+  padding: 0.4rem 1rem 0.8rem;
+}
+.more-services > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--primary-dark);
+  padding: 0.7rem 0;
+  min-height: 48px;
+}
+.fare-help {
+  background: var(--apricot);
+  border-radius: 16px;
+  padding: 0.8rem 1rem;
+  margin: 0.6rem 0 1rem;
+}
+.anchor {
+  scroll-margin-top: 96px;
+}

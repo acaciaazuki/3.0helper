@@ -13,7 +13,7 @@ export interface LtcResult {
   reasons: string[]
 }
 
-const IDENTITY_TEXT: Record<(typeof LTC_IDENTITY_IDS)[number], string> = {
+export const IDENTITY_TEXT: Record<(typeof LTC_IDENTITY_IDS)[number], string> = {
   age65: '已經 65 歲以上',
   indigenous55: '是 55 歲以上的原住民',
   dementia: '有失智症',
@@ -21,7 +21,7 @@ const IDENTITY_TEXT: Record<(typeof LTC_IDENTITY_IDS)[number], string> = {
   pac: '正在接受急性後期照護（PAC）',
 }
 
-const NEED_TEXT: Record<(typeof LTC_NEED_IDS)[number], string> = {
+export const NEED_TEXT: Record<(typeof LTC_NEED_IDS)[number], string> = {
   adlBath: '洗澡或穿衣服要人幫忙',
   adlEat: '吃飯或上廁所要人幫忙',
   adlMove: '起床或走路要人扶',
@@ -37,7 +37,7 @@ export function ltcResult(a: Answers): LtcResult {
 
   const reasons: string[] = []
   for (const id of yesIds) reasons.push(`他${IDENTITY_TEXT[id]}，屬於長照的申請對象。`)
-  if (identity === 'maybe') reasons.push('有些條件你還不確定，照管專員可以幫你確認。')
+  if (identity === 'maybe') reasons.push('有些條件你還不確定，照管專員（政府派來家裡評估的人）可以幫你確認。')
   for (const id of needYes) reasons.push(`他${NEED_TEXT[id]}。`)
 
   if (identity === 'no') {
@@ -53,7 +53,7 @@ export function ltcResult(a: Answers): LtcResult {
     return { tone: 'good', identity, need, headline: '很有機會可以申請長照服務', reasons }
   }
   if (need === 'no') {
-    reasons.push('目前生活上大多可以自己來。長照要經過評估，失能程度達到「第 2 級」以上才有補助。')
+    reasons.push('目前生活上大多可以自己來。長照要經過評估，長照等級（分 1 到 8 級，數字越大越需要照顧）達到第 2 級以上才有補助。')
     return { tone: 'maybe', identity, need, headline: '目前可能還用不到長照補助', reasons }
   }
   return { tone: 'maybe', identity, need, headline: '可能可以申請，建議打 1966 請人來評估', reasons }
@@ -113,7 +113,7 @@ export function carerResult(a: Answers): CarerResult {
     const parts: string[] = []
     if (a.cdr === 'yes') parts.push('失智量表 CDR 1 分以上（2 分以上算重症）')
     if (a.certModerate === 'yes') parts.push('身心障礙證明是特定項目（例如失智症、肢體障礙、植物人、呼吸或吞嚥功能障礙等）')
-    if (a.ltc6m === 'yes') parts.push('長照等級第 2 級以上，而且連續使用長照服務 6 個月以上（第 4 級以上算重症）')
+    if (a.ltc6m === 'yes') parts.push('長照等級（1 到 8 級，數字越大越需要照顧）第 2 級以上，而且連續使用長照服務 6 個月以上（第 4 級以上算重症）')
     return {
       tone: 'maybe',
       route: 'maybeExempt',

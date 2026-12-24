@@ -20,16 +20,50 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('畫面', () => {
-  it('首頁依主題分成四區', async () => {
+  it('首頁只有三個大按鈕', async () => {
     await goto('#/')
     render(<App />)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      '長照服務（長照 3.0）',
-      '外籍看護',
-      '身心障礙證明',
-      '電話和資源',
-    ])
-    expect(screen.getByText('要付多少錢？')).toBeTruthy()
+    const links = Array.from(document.querySelectorAll('.big-choice')).map((a) => a.getAttribute('href'))
+    expect(links).toEqual(['#/apply', '#/carer', '#/disability'])
+    expect(screen.queryByText('巴氏量表自我檢查')).toBeNull()
+  })
+
+  it('申請長照頁列出 5 個步驟', async () => {
+    await goto('#/apply')
+    render(<App />)
+    expect(document.querySelectorAll('.next-links .tile').length).toBe(5)
+    expect(screen.getByText('4. 要付多少錢？')).toBeTruthy()
+  })
+
+  it('申請小抄整理答過的狀況', async () => {
+    useStore.getState().reset('ltc')
+    useStore.getState().answer('ltc', 'age65', 'yes')
+    useStore.getState().answer('ltc', 'adlBath', 'yes')
+    await goto('#/summary')
+    render(<App />)
+    expect(screen.getByText(/已經 65 歲以上/)).toBeTruthy()
+    expect(screen.getByText('洗澡或穿衣服要人幫忙')).toBeTruthy()
+    expect(screen.getByText(/反詐騙：165/)).toBeTruthy()
+  })
+
+  it('流程圖頁有防詐騙和付錢說明', async () => {
+    await goto('#/process')
+    render(<App />)
+    expect(screen.getByText('怎麼知道是真的照管專員打來？')).toBeTruthy()
+    expect(screen.getByText('自己付的錢，怎麼付？')).toBeTruthy()
+    expect(screen.getByText('一個人住，或子女不在身邊，誰能幫忙申請？')).toBeTruthy()
+    expect(document.querySelectorAll('.flow-step').length).toBe(7)
+  })
+
+  it('費用試算先列常用服務，其他收在更多服務', async () => {
+    useStore.getState().resetCost()
+    await goto('#/cost')
+    render(<App />)
+    const more = document.querySelector('details.more-services') as HTMLDetailsElement
+    expect(more).toBeTruthy()
+    expect(more.open).toBe(false)
+    expect(more.textContent).toContain('代購、代領、代送')
+    expect(screen.getByText('常用的服務')).toBeTruthy()
   })
 
   it('長照有哪些服務頁', async () => {

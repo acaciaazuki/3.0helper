@@ -51,11 +51,11 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
           <Card title="下一步">
             {a.inHospital === 'yes' ? (
               <p>
-                <strong>他正在住院：</strong>請病房護理師聯絡醫院的「出院準備服務」，出院前就幫你申請，回家就能接上服務。
+                <strong>他正在住院：</strong>請病房護理師聯絡醫院的「出院準備服務」（醫院幫病人安排出院後照顧的人），出院前就幫你申請，回家就能接上服務。
               </p>
             ) : (
               <p>
-                <strong>打 1966 申請：</strong>電話會轉到你住的縣市的長照管理中心，之後會有照管專員到家評估，評估不用錢。
+                <strong>打 1966 申請：</strong>電話會轉到你住的縣市的長照管理中心，之後會有照管專員（政府派來家裡評估的人）到家評估，評估不用錢。
               </p>
             )}
             {a.inHospital !== 'yes' && <CallButton number="1966" label="打 1966 申請長照" />}
@@ -75,7 +75,7 @@ function LtcResultView({ a, restart }: { a: Answers; restart: () => void }) {
             <a className="tile" href="#/services">
               <span className="tile-text">
                 <strong>📋 有哪些服務？</strong>
-                <small>照服員能做什麼、補助額度</small>
+                <small>照顧服務員（照服員）能做什麼、補助額度</small>
               </span>
               <TileArrow />
             </a>
