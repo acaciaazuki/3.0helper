@@ -14,6 +14,7 @@ import { HomeScreen } from './screens/HomeScreen'
 import { LtcScreen } from './screens/LtcScreen'
 import { ResourcesScreen } from './screens/ResourcesScreen'
 import { stopSpeaking } from './speech'
+import { HomeHeartIcon } from './components/Icons'
 import { VisitCounter } from './components/VisitCounter'
 
 export function App() {
@@ -33,21 +34,26 @@ export function App() {
   return (
     <>
       <header className="topbar no-print">
-        <a href="#/" className="brand">
-          <span aria-hidden="true">🌱</span> 長照申請小幫手
-        </a>
-        <button
-          type="button"
-          className="font-toggle"
-          aria-pressed={fontSize === 'xlarge'}
-          aria-label={fontSize === 'large' ? '字體放大' : '字體恢復預設大小'}
-          onClick={() => setFontSize(fontSize === 'large' ? 'xlarge' : 'large')}
-        >
-          <span className="font-a" aria-hidden="true">
-            A
-          </span>
-          {fontSize === 'large' ? '字體放大' : '恢復預設'}
-        </button>
+        <div className="topbar-in">
+          <a href="#/" className="brand">
+            <span className="brand-icon">
+              <HomeHeartIcon />
+            </span>
+            長照申請小幫手
+          </a>
+          <button
+            type="button"
+            className="font-toggle"
+            aria-pressed={fontSize === 'xlarge'}
+            aria-label={fontSize === 'large' ? '字體放大' : '字體恢復預設大小'}
+            onClick={() => setFontSize(fontSize === 'large' ? 'xlarge' : 'large')}
+          >
+            <span className="font-a" aria-hidden="true">
+              {fontSize === 'large' ? 'A+' : 'A−'}
+            </span>
+            {fontSize === 'large' ? '字體放大' : '恢復預設'}
+          </button>
+        </div>
       </header>
       <main id="main" className={route === '/cost' ? 'wide' : undefined}>
         {route !== '/' && (

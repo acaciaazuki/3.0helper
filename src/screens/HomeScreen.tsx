@@ -1,43 +1,98 @@
 import type { ReactNode } from 'react'
-import { DocIcon, HandsIcon, HomeIcon, TileArrow } from '../components/Icons'
+import { ArrowIcon, DocIcon, HandsIcon, HomeIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
+import { FLOWS, answeredPath } from '../data/flows'
+import { go } from '../router'
+import { useStore } from '../store'
 
 interface Choice {
   href: string
   icon: ReactNode
   title: string
   sub: string
+  tone: 'mint' | 'apricot' | 'lavender' | 'coral'
 }
 
 const CHOICES: Choice[] = [
-  { href: '#/apply', icon: <HomeIcon />, title: '申請長照服務', sub: '能不能申請、怎麼申請、要付多少錢' },
-  { href: '#/carer', icon: <HandsIcon />, title: '請外籍看護', sub: '要不要做巴氏量表、怎麼申請' },
-  { href: '#/disability', icon: <DocIcon />, title: '辦身心障礙證明', sub: '資格、流程、要帶什麼' },
+  { href: '#/apply', icon: <HomeIcon />, title: '申請長照服務', sub: '怎麼申請、有哪些服務、要付多少錢', tone: 'mint' },
+  { href: '#/carer', icon: <HandsIcon />, title: '請外籍看護', sub: '要不要做巴氏量表、怎麼申請', tone: 'apricot' },
+  { href: '#/disability', icon: <DocIcon />, title: '辦身心障礙證明', sub: '資格、流程、要帶什麼', tone: 'lavender' },
+  { href: '#/resources', icon: <PhoneIcon />, title: '常用電話和補助', sub: '專線電話、附近的單位、還能申請的補助', tone: 'coral' },
 ]
 
 export function HomeScreen() {
+  const answers = useStore((s) => s.answers.ltc)
+  const reset = useStore((s) => s.reset)
+  const started = answeredPath(FLOWS.ltc, answers).length > 0
+  const done = started && !FLOWS.ltc.next(answers)
+  const hint = done ? '看上次的結果' : started ? '接著上次的地方回答' : '大約 10 題，答完馬上知道'
+
   return (
-    <div>
-      <header className="hero">
-        <span className="hero-badge">長照申請小幫手・陪你一步一步來</span>
-        <h1 className="page-title home-title">你想做什麼？</h1>
-        <span className="hero-line" aria-hidden="true" />
-        <p className="intro">按一個最接近的，大部分只要回答「是」或「否」。</p>
-      </header>
-      <nav className="big-choices" aria-label="你想做什麼">
+    <div className="home">
+      <section className="hero">
+        <div className="hero-text">
+          <h1>家人需要照顧，可以申請哪些幫忙？</h1>
+          <p className="hero-sub">回答幾個簡單的問題，大部分只要按「是」或「否」，馬上知道能不能申請政府的長照服務。</p>
+          <div className="hero-actions">
+            <a className="cta" href="#/ltc">
+              <span>
+                我可以申請嗎？
+                <span className="cta-hint">{hint}</span>
+              </span>
+              <ArrowIcon />
+            </a>
+            {started && (
+              <button
+                type="button"
+                className="cta secondary"
+                onClick={() => {
+                  reset('ltc')
+                  go('/ltc')
+                }}
+              >
+                從頭重新回答
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="hero-art">
+          <img
+            src="/family-960.webp"
+            srcSet="/family-520.webp 520w, /family-960.webp 960w"
+            sizes="(max-width: 760px) 80vw, 380px"
+            width={960}
+            height={678}
+            alt="家人把手搭在爺爺肩上，兩人看著對方微笑"
+            decoding="async"
+          />
+        </div>
+      </section>
+
+      <h2 className="section-title">
+        <span className="section-icon">
+          <NotebookIcon />
+        </span>
+        你也可以直接看
+      </h2>
+      <nav className="cards" aria-label="你也可以直接看">
         {CHOICES.map((c) => (
-          <a key={c.href} className="tile big-choice" href={c.href}>
-            <span className="hub-icon">{c.icon}</span>
-            <span className="tile-text">
-              <strong>{c.title}</strong>
-              <small>{c.sub}</small>
+          <a key={c.href} className={`qcard ${c.tone}`} href={c.href}>
+            <span className="qcard-icon">{c.icon}</span>
+            <span className="qcard-text">
+              <span className="qcard-title">{c.title}</span>
+              <span className="qcard-hint">{c.sub}</span>
             </span>
-            <TileArrow />
           </a>
         ))}
       </nav>
-      <p className="home-more">
-        不知道從哪裡開始？直接打 <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>，或看<a href="#/resources">常用電話和補助</a>。
-      </p>
+
+      <a className="call-banner" href="tel:1966">
+        <span className="call-banner-icon">
+          <PhoneIcon />
+        </span>
+        <span>
+          不知道從哪裡開始？直接打長照專線 <b>1966</b>（前 5 分鐘免費）
+        </span>
+      </a>
     </div>
   )
 }
