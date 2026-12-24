@@ -438,6 +438,7 @@ function Stepper({ value, unit, onChange }: { value: number; unit: string; onCha
       <label>
         <input
           type="number"
+          aria-label={`${unit}數`}
           inputMode="numeric"
           min={0}
           value={value}
