@@ -1575,3 +1575,16 @@ details.items {
     grid-column: span 4;
   }
 }
+.level-table {
+  margin-bottom: 1rem;
+  font-size: 1rem;
+}
+.level-table th[scope='row'] {
+  white-space: nowrap;
+}
+@media (max-width: 379px) {
+  .level-table th,
+  .level-table td {
+    padding: 0.4rem 0.3rem;
+  }
+}

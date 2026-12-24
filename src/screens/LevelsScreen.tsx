@@ -173,7 +173,7 @@ function LevelDetail({ level }: { level: Level }) {
             每月最多 <strong>{money(FACILITY_MONTHLY)}</strong>
           </p>
           <p>第 {FACILITY_MIN_LEVEL} 級以上、住在住宿式長照機構的人可以申請。哪些機構符合，先打 1966 問。</p>
-          <CallButton number="1966" label="打 1966 問機構補助" />
+          <CallButton number="1966" label="打 1966 詢問" />
         </Card>
       )}
 
@@ -200,24 +200,24 @@ function AllLevels() {
   return (
     <Card title="每一級的補助上限">
       <div className="table-wrap">
-        <table className="copay">
+        <table className="copay level-table">
           <thead>
             <tr>
               <th scope="col">等級</th>
-              <th scope="col">照顧及專業（每月）</th>
-              <th scope="col">喘息（每年）</th>
+              <th scope="col">照顧及專業<br />每月（元）</th>
+              <th scope="col">喘息<br />每年（元）</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <th scope="row">第 1 級</th>
+              <th scope="row">1 級</th>
               <td colSpan={2}>沒有補助額度，可以用社區據點</td>
             </tr>
             {LEVELS.map((l) => (
               <tr key={l}>
-                <th scope="row">第 {l} 級</th>
-                <td className="num">{money(CARE_LIMIT[l])}</td>
-                <td className="num">{money(respiteLimit(l))}</td>
+                <th scope="row">{l} 級</th>
+                <td className="num">{CARE_LIMIT[l].toLocaleString('zh-TW')}</td>
+                <td className="num">{respiteLimit(l).toLocaleString('zh-TW')}</td>
               </tr>
             ))}
           </tbody>

@@ -342,6 +342,11 @@ describe('依長照等級找服務', () => {
     expect(await open('還不知道')).toContain('長照等級不能自己算')
   })
 
+  it('全部對照列出 1 到 8 級', async () => {
+    expect(await open('全部對照')).toContain('8 級36,180')
+    expect(document.querySelectorAll('.level-table tbody tr')).toHaveLength(8)
+  })
+
   it('按算算看會帶入選的等級', async () => {
     await open('7')
     fireEvent.click(screen.getAllByText(/算算看/)[0])
