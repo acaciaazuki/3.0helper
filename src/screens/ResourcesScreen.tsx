@@ -24,7 +24,7 @@ export function ResourcesScreen() {
   const [main, ...others] = PHONES
   return (
     <div className="resources">
-      <h1 className="page-title">常用電話和資源</h1>
+      <h1 className="page-title">常用電話和補助</h1>
 
       <section className="res-section">
         <h2 className="res-title">專線電話（點一下就能撥）</h2>
