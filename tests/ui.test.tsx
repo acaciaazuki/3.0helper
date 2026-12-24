@@ -20,12 +20,26 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('畫面', () => {
-  it('首頁只有三個大按鈕', async () => {
+  it('首頁最明顯的按鈕是「我可以申請嗎？」，下面是四張入口卡片', async () => {
     await goto('#/')
     render(<App />)
-    const links = Array.from(document.querySelectorAll('.big-choice')).map((a) => a.getAttribute('href'))
-    expect(links).toEqual(['#/apply', '#/carer', '#/disability'])
+    const cta = document.querySelector('.hero .cta')!
+    expect(cta.getAttribute('href')).toBe('#/ltc')
+    expect(cta.textContent).toContain('我可以申請嗎？')
+    expect(screen.queryByText('從頭重新回答')).toBeNull()
+    const links = Array.from(document.querySelectorAll('.qcard')).map((a) => a.getAttribute('href'))
+    expect(links).toEqual(['#/apply', '#/carer', '#/disability', '#/resources'])
     expect(screen.queryByText('巴氏量表自我檢查')).toBeNull()
+  })
+
+  it('答到一半回首頁，可以接著回答或從頭來', async () => {
+    useStore.getState().answer('ltc', 'age65', 'yes')
+    await goto('#/')
+    render(<App />)
+    expect(document.querySelector('.hero .cta')!.textContent).toContain('接著上次的地方回答')
+    click('從頭重新回答')
+    expect(useStore.getState().answers.ltc).toEqual({})
+    expect(window.location.hash).toBe('#/ltc')
   })
 
   it('申請長照頁列出 5 個步驟', async () => {

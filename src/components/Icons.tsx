@@ -64,3 +64,34 @@ export function TileArrow() {
     </span>
   )
 }
+
+export function HomeHeartIcon() {
+  return (
+    <svg {...base}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9v11h14V9" />
+      <path
+        d="M12 17.5s-3.2-1.9-3.2-4a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.1-3.2 4-3.2 4Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  )
+}
+
+export function NotebookIcon() {
+  return (
+    <svg {...base}>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 3v18M12 8h4M12 12h4" />
+    </svg>
+  )
+}
+
+export function ArrowIcon() {
+  return (
+    <svg {...base} width={26} height={26} strokeWidth={2.5}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  )
+}
