@@ -84,6 +84,7 @@ function FacilityResult({ a, actions }: { a: Answers; actions: ReactNode }) {
               </p>
             )}
             <p>{s.text}</p>
+            {a.other === 'unsure' && s.monthly > 0 && <p className="note">申請前先問縣市政府，他有沒有在領其他住機構的補助，因為不能重複領。</p>}
           </>
         )}
         <details className="fold">
