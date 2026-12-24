@@ -366,6 +366,23 @@
   .font-a {
     display: none;
   }
+  .hero {
+    padding: 24px 18px;
+  }
+  .hero-sub {
+    margin-bottom: 20px;
+  }
+  .cta {
+    gap: 10px;
+    padding: 14px 16px;
+    font-size: 1.25rem;
+  }
+}
+/* 很窄的手機：拿掉箭頭，讓「我可以申請嗎？」排在同一行 */
+@media (max-width: 360px) {
+  .cta svg {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .cta:hover,

@@ -24,7 +24,7 @@ export function HomeScreen() {
   const reset = useStore((s) => s.reset)
   const started = answeredPath(FLOWS.ltc, answers).length > 0
   const done = started && !FLOWS.ltc.next(answers)
-  const hint = done ? '看上次的結果' : started ? '接著上次的地方回答' : '大約 10 題，答完馬上知道'
+  const hint = done ? '看上次的結果' : started ? '接著上次的地方回答' : '大約 10 題，馬上知道'
 
   return (
     <div className="home">
