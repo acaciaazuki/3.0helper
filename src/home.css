@@ -284,6 +284,14 @@
   background: #e1dcfb;
   color: #5b4bc4;
 }
+.qcard.sand {
+  background: #fbf7e6;
+  border-color: #e8dfb5;
+}
+.qcard.sand .qcard-icon {
+  background: #f3eac4;
+  color: #7a5f0c;
+}
 .qcard.coral {
   background: #fff0f0;
   border-color: #f7d1d1;

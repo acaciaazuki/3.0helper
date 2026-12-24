@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('畫面', () => {
-  it('首頁最明顯的按鈕是「我可以申請嗎？」，下面是五張入口卡片', async () => {
+  it('首頁最明顯的按鈕是「我可以申請嗎？」，下面是六張入口卡片', async () => {
     await goto('#/')
     render(<App />)
     const cta = document.querySelector('.hero .cta')!
@@ -29,7 +29,7 @@ describe('畫面', () => {
     expect(cta.textContent).toContain('我可以申請嗎？')
     expect(screen.queryByText('從頭重新回答')).toBeNull()
     const links = Array.from(document.querySelectorAll('.qcard')).map((a) => a.getAttribute('href'))
-    expect(links).toEqual(['#/apply', '#/levels', '#/carer', '#/disability', '#/resources'])
+    expect(links).toEqual(['#/apply', '#/levels', '#/facility', '#/carer', '#/disability', '#/resources'])
     expect(screen.queryByText('巴氏量表自我檢查')).toBeNull()
   })
 
@@ -158,7 +158,7 @@ describe('費用試算畫面', () => {
     useStore.getState().resetCost()
     await goto('#/cost')
     render(<App />)
-    // 第4級（預設）、一般家庭（預設）；洗澡 +1 兩次
+    // 第4級（預設）、第三類（預設）；洗澡 +1 兩次
     const bath = screen.getByText('協助洗澡、洗頭').closest('li')!
     const plus = bath.querySelector('button[aria-label="增加"]')!
     fireEvent.click(plus)
@@ -181,6 +181,27 @@ describe('費用試算畫面', () => {
     expect(shown()).toEqual(['cost-transport'])
     fireEvent.click(screen.getByText(/接著看喘息服務/))
     expect(shown()).toEqual(['cost-respite'])
+  })
+  it('輔具分項算：氣墊床不用付，照顧床要付 30%', async () => {
+    useStore.getState().resetCost()
+    useStore.getState().setCost({ aidsItems: { EG02: 1, EH01: 1 } })
+    await goto('#/cost')
+    render(<App />)
+    const tab = document.querySelector('#cost-aids')!
+    const row = (name: string) => [...tab.querySelectorAll('.item-row')].find((e) => e.querySelector('strong')!.textContent === name)!
+    expect(row('氣墊床 B 款').textContent).toContain('額度內不用付')
+    expect(row('居家用照顧床').textContent).not.toContain('額度內不用付')
+    // 12,000 免付；8,000 × 30% = 2,400
+    expect(tab.querySelector('.split .pay')!.textContent).toContain('2,400 元')
+  })
+  it('三類的名稱、誰屬於哪一類和比例都看得到', async () => {
+    useStore.getState().resetCost()
+    await goto('#/cost')
+    render(<App />)
+    const text = document.querySelector('main')!.textContent!
+    expect(text).toContain('第一類：有列冊的低收入戶、中低收入戶')
+    expect(text).toContain('第一類不用付，第二類和第三類都要付')
+    expect(text).toContain('第二類付 7%，第三類付 21%')
   })
   it('有外籍看護時不列居家服務', async () => {
     useStore.getState().resetCost()
@@ -238,7 +259,6 @@ describe('額度寫法', () => {
     expect(screen.getAllByText('1,840 元／月').length).toBeGreaterThan(0)
     expect(screen.getAllByText('496 元／月').length).toBeGreaterThan(0)
     expect(screen.getAllByText('60,000 元／3年').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('18,000 元／3年').length).toBeGreaterThan(0)
     expect(screen.getByText(/可以保留 6 個月/)).toBeTruthy()
   })
 })
@@ -250,13 +270,14 @@ describe('結果頁的按鈕', () => {
   const complete = { age65: 'yes', adlBath: 'yes', adlEat: 'no', adlMove: 'no', iadl: 'no', memory: 'no', foreignCarer: 'no', inHospital: 'no' } as const
   const row = (text: RegExp) => screen.getByText(text).closest('button')!
 
-  it('四種檢測的結果頁都有修改答案、存下這次結果、回首頁', async () => {
+  it('各種檢測的結果頁都有修改答案、存下這次結果、回首頁', async () => {
     answerLtc(complete)
     useStore.getState().answer('carer', 'age', 85)
     useStore.getState().answer('disability', 'hasCert', 'no')
     useStore.getState().answer('disability', 'longterm', 'no')
     for (const it of BARTHEL_ITEMS) useStore.getState().answer('barthel', it.id, '0')
-    for (const page of ['#/ltc', '#/carer', '#/disability', '#/barthel']) {
+    for (const [id, v] of Object.entries({ age: '65', care: 'bed', tube: 'basic', dementia: 'no', psych: 'no', level: '4', cert: 'no', other: 'none' })) useStore.getState().answer('facility', id, v)
+    for (const page of ['#/ltc', '#/carer', '#/disability', '#/barthel', '#/facility']) {
       await goto(page)
       render(<App />)
       const box = document.querySelector('.result-buttons')!
@@ -366,5 +387,25 @@ describe('依長照等級找服務', () => {
     await open('7')
     fireEvent.click(screen.getAllByText(/算算看/)[0])
     expect(useStore.getState().cost.level).toBe(7)
+  })
+})
+
+describe('找適合的機構', () => {
+  it('從頭答到結果：失智可走動的長輩，第 4 級以上', async () => {
+    await goto('#/facility')
+    render(<App />)
+    click(/65 歲以上/)
+    click(/需要別人幫忙/)
+    click(/沒有/)
+    click('是') // 中度以上失智
+    click('是') // 可以走動
+    click('否') // 精神疾病
+    click(/第 4 到 8 級/)
+    click('否') // 身障證明
+    click(/沒有/)
+    const text = document.querySelector('main')!.textContent!
+    expect(text).toContain('可以先找：長照中心（失智照顧型）')
+    expect(text).toContain('每月最多 15,000 元')
+    expect(text).toContain('一年最多 180,000 元')
   })
 })

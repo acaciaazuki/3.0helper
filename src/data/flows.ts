@@ -146,7 +146,7 @@ export const carerFlow: Flow = {
       kind: 'yesno',
       allowUnsure: true,
       text: '他有身心障礙證明，而且等級是「中度」以上嗎？',
-      hint: '沒有證明就選「否」。',
+      hint: '沒有證明就選「否」。失智症的證明，輕度也可以選「是」。',
     },
     {
       id: 'ltc6m',
@@ -346,11 +346,86 @@ export const disabilityFlow: Flow = {
   },
 }
 
+/* ──────────────────────── 找適合的機構 ──────────────────────── */
+
+export const facilityFlow: Flow = {
+  id: 'facility',
+  title: '找適合的機構',
+  questions: q([
+    {
+      id: 'age',
+      kind: 'choice',
+      text: '要住機構的人，今年幾歲？',
+      options: [
+        { value: '65', label: '65 歲以上' },
+        { value: '60', label: '60 到 64 歲' },
+        { value: 'under60', label: '未滿 60 歲' },
+      ],
+    },
+    {
+      id: 'care',
+      kind: 'choice',
+      text: '他平常生活需要多少幫忙？',
+      options: [
+        { value: 'self', label: '大多可以自己來', hint: '吃飯、洗澡、上廁所、走動都可以自己做' },
+        { value: 'help', label: '需要別人幫忙', hint: '例如洗澡、上廁所、起床要人扶' },
+        { value: 'bed', label: '幾乎全部要別人照顧', hint: '例如長期臥床' },
+      ],
+    },
+    {
+      id: 'tube',
+      kind: 'choice',
+      text: '他身上有管路嗎？',
+      options: [
+        { value: 'none', label: '沒有' },
+        { value: 'basic', label: '有鼻胃管、胃造口或尿管' },
+        { value: 'airway', label: '有氣切管，或要用呼吸器' },
+      ],
+    },
+    { id: 'dementia', kind: 'yesno', allowUnsure: true, text: '醫師有診斷他是「中度以上」的失智症嗎？', hint: '失智量表（CDR）2 分是中度，3 分是重度。' },
+    { id: 'walk', kind: 'yesno', text: '他可以自己走動嗎？' },
+    { id: 'psych', kind: 'yesno', text: '他有慢性的精神疾病，病情穩定，但是需要長期照顧嗎？', hint: '例如思覺失調症。失智症不算在這一題。' },
+    {
+      id: 'level',
+      kind: 'choice',
+      text: '他的長照等級是第幾級？',
+      options: [
+        { value: '4', label: '第 4 到 8 級' },
+        { value: '1', label: '第 1 到 3 級' },
+        { value: 'none', label: '還沒評估，或不知道' },
+      ],
+    },
+    { id: 'cert', kind: 'yesno', text: '他有身心障礙證明，而且等級是「中度」以上嗎？', hint: '沒有證明，或證明過期了，就選「否」。' },
+    { id: 'before112', kind: 'yesno', text: '他在 112 年 1 月 1 日以前就住進機構，一直住到現在嗎？' },
+    {
+      id: 'other',
+      kind: 'choice',
+      text: '他現在有領其他住機構的補助嗎？',
+      options: [
+        { value: 'none', label: '沒有' },
+        { value: 'disability', label: '有，身心障礙者住宿式照顧費用補助' },
+        { value: 'public', label: '有，政府出錢安置，或榮民之家公費床位', hint: '例如中低收入失能老人機構公費安置' },
+        { value: 'unsure', label: '不確定' },
+      ],
+    },
+  ]),
+  next(a) {
+    const first = firstMissing(a, ['age', 'care', 'tube', 'dementia'])
+    if (first) return first
+    if (a.dementia === 'yes' && !has(a, 'walk')) return 'walk'
+    const more = firstMissing(a, ['psych', 'level', 'cert'])
+    if (more) return more
+    if (a.level !== '4' && a.cert !== 'yes' && !has(a, 'before112')) return 'before112'
+    return firstMissing(a, ['other'])
+  },
+}
+
 export const FLOWS: Record<FlowId, Flow> = {
   ltc: ltcFlow,
   carer: carerFlow,
   barthel: barthelFlow,
   disability: disabilityFlow,
+  facility: facilityFlow,
 }
 
 /** 目前答案所走過的題目（依順序），用來算進度和「上一題」 */

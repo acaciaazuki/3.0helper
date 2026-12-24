@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CARE_GROUPS, careLimitFor, communityItems, split, sumItems, zoneOf, respiteLimit, RESPITE_ITEMS } from '../src/data/cost'
+import { CARE_GROUPS, careLimitFor, communityItems, split, sumItems, zoneOf, respiteLimit, splitAids, AIDS_GROUPS, RESPITE_ITEMS } from '../src/data/cost'
 
 describe('費用試算', () => {
   it('額度內：一般戶自付 16%', () => {
@@ -64,5 +64,25 @@ describe('居服員服務清單', () => {
     for (const c of ['BA01', 'BA02', 'BA03', 'BA04', 'BA05', 'BA07', 'BA09', 'BA09a', 'BA10', 'BA11', 'BA12', 'BA13', 'BA14', 'BA15', 'BA16', 'BA17a', 'BA17b', 'BA17c', 'BA17d1', 'BA17d2', 'BA17e', 'BA18', 'BA20', 'BA22', 'BA23', 'BA24']) {
       expect(shown.has(c), c).toBe(true)
     }
+  })
+})
+
+describe('輔具', () => {
+  const all = AIDS_GROUPS.flatMap((g) => g.items)
+  it('免部分負擔的代碼和公報附表四一樣，照顧床不在內', () => {
+    const free = [...new Set(all.filter((x) => x.free).map((x) => x.displayCode ?? x.code))].sort()
+    expect(free).toEqual(['EC03', 'EC04', 'EC05', 'EC06', 'EC07', 'EC08', 'EC09', 'EC10', 'EG01', 'EG02', 'EG03', 'EG04', 'EG05', 'EG06', 'EG07', 'EG08', 'EG09'])
+    expect(new Set(all.map((x) => x.code)).size).toBe(all.length)
+  })
+  it('免付的不算自付，其他照比例，超過額度全部自己付', () => {
+    expect(splitAids({ free: 12000, home: 0, other: 8000, extra: 0 }, 1, 0.3)).toMatchObject({ copay: 2400, over: 0, pay: 2400 })
+    expect(splitAids({ free: 30000, home: 0, other: 20000, extra: 500 }, 1, 0.3)).toMatchObject({ covered: 40000, copay: 3000, over: 10500, pay: 13500 })
+  })
+  it('第二組居家無障礙 3 年最多 2 萬', () => {
+    expect(splitAids({ free: 0, home: 30000, other: 10000, extra: 0 }, 2, 0.1)).toMatchObject({ covered: 30000, copay: 3000, over: 10000 })
+  })
+  it('請外籍看護也可以用到宅沐浴車', () => {
+    const items = CARE_GROUPS.flatMap((g) => g.items)
+    expect(items.filter((x) => x.code.startsWith('BA') && !x.homeCare).map((x) => x.code)).toEqual(['BA09', 'BA09a'])
   })
 })

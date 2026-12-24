@@ -1,4 +1,5 @@
 import { Fragment, useState, type ReactNode } from 'react'
+import { PayClassList, PayClassTable } from '../components/PayClass'
 import { CallButton, Card, Sources } from '../components/ui'
 import {
   AIDS_LIMITS,
@@ -121,7 +122,12 @@ function LevelDetail({ level }: { level: Level }) {
   return (
     <>
       <h2 className="level-heading">第 {level} 級可以用的服務</h2>
-      <p className="intro">下面是政府補助的上限。在額度內，自己只要付一部分，低收入戶、中低收入戶不用付。超過額度就要全部自己付。</p>
+      <p className="intro">下面是政府補助的上限。在額度內，第一類不用付，第二類和第三類要付一部分。超過額度的，三類都要全部自己付。</p>
+      <details className="fold fold-card">
+        <summary>第一、二、三類怎麼分？各付多少？</summary>
+        <PayClassList />
+        <PayClassTable />
+      </details>
 
       <Card title="1. 照顧及專業服務">
         <p className="level-quota">
@@ -133,7 +139,7 @@ function LevelDetail({ level }: { level: Level }) {
           <li>日間照顧中心或家庭托顧：白天去，晚上回家</li>
           <li>治療師、營養師、護理師到家指導</li>
         </ul>
-        <p className="note">家裡有請外籍看護：每月最多 {money(careLimitFor(level, true))}，而且不能用照服員到家的服務。</p>
+        <p className="note">家裡有請外籍看護：每月最多 {money(careLimitFor(level, true))}，而且不能用照服員到家的服務{bathCar ? '（到宅沐浴車可以用）' : ''}。</p>
         <div className="level-nearby">
           <Nearby q="日間照顧中心">找附近的日間照顧中心</Nearby>
         </div>
@@ -144,7 +150,7 @@ function LevelDetail({ level }: { level: Level }) {
         <p className="level-quota">
           每月最多 <strong>{TRANSPORT_RANGE}</strong>
         </p>
-        <p>載去看醫生、復健或洗腎。金額看住在哪個縣市。</p>
+        <p>載去看醫生、復健或洗腎。金額看住在哪個縣市。第二類和第三類都要付一部分車資。</p>
         {calc('cost-transport')}
       </Card>
 
@@ -152,7 +158,7 @@ function LevelDetail({ level }: { level: Level }) {
         <p className="level-quota">
           3 年最多 <strong>{AIDS_RANGE}</strong>
         </p>
-        <p>輪椅、助行器、洗澡椅、浴室扶手、斜坡等。金額看選哪一組，買之前先問照管專員。</p>
+        <p>輪椅、助行器、洗澡椅、浴室扶手、斜坡等。金額看選哪一組，買之前先問照管專員。氣墊床、輪椅座墊、輪椅附加功能等，在額度內不用付。</p>
         <div className="level-nearby">
           <Nearby q="輔具資源中心">找附近的輔具資源中心</Nearby>
         </div>
@@ -172,8 +178,10 @@ function LevelDetail({ level }: { level: Level }) {
           <p className="level-quota">
             每月最多 <strong>{money(FACILITY_MONTHLY)}</strong>
           </p>
-          <p>第 {FACILITY_MIN_LEVEL} 級以上、住在住宿式長照機構的人可以申請。哪些機構符合，先打 1966 問。</p>
-          <CallButton number="1966" label="打 1966 詢問" />
+          <p>第 {FACILITY_MIN_LEVEL} 級以上、住在住宿式長照機構的人可以申請。當月住滿一半以上的天數，才算 1 個月。</p>
+          <a className="btn btn-secondary" href="#/facility">
+            找適合的機構
+          </a>
         </Card>
       )}
 
@@ -182,7 +190,7 @@ function LevelDetail({ level }: { level: Level }) {
           <ul className="bullets">
             {!facility && (
               <li>
-                住宿式機構補助：第 {FACILITY_MIN_LEVEL} 級以上。有身心障礙證明中度以上，也可以申請。
+                住宿式機構補助：第 {FACILITY_MIN_LEVEL} 級以上。有身心障礙證明中度以上，也可以申請。看<a href="#/facility">適合的機構</a>。
               </li>
             )}
             {!bathCar && <li>到宅沐浴車：第 {BATH_CAR_LEVEL} 級以上</li>}

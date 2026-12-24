@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FLOWS, answeredPath, prune } from '../src/data/flows'
 import { barthelLevel, barthelScore, carerResult, disabilityResult, ltcResult } from '../src/data/results'
+import { facilityMatches, facilitySubsidy } from '../src/data/facility'
 import type { Answers } from '../src/data/types'
 
 const run = (flow: keyof typeof FLOWS, given: Answers) => {
@@ -96,5 +97,35 @@ describe('身障證明', () => {
     const { a, asked } = run('disability', { hasCert: 'yes', certNeed: 'lost' })
     expect(asked).toEqual(['hasCert', 'certNeed'])
     expect(disabilityResult(a).headline).toContain('補發')
+  })
+})
+
+describe('找適合的機構', () => {
+  const base: Answers = { age: '65', care: 'help', tube: 'none', dementia: 'no', psych: 'no', level: '1', cert: 'no', before112: 'no', other: 'none' }
+  const ids = (a: Answers) => facilityMatches({ ...base, ...a }).map((t) => t.id)
+  it('依狀況挑機構', () => {
+    expect(ids({})).toEqual(['ltc', 'nursingCare'])
+    expect(ids({ care: 'self' })).toEqual(['assisted'])
+    expect(ids({ care: 'self', age: 'under60' })).toEqual([])
+    expect(ids({ dementia: 'yes', walk: 'yes' })[0]).toBe('dementia')
+    expect(ids({ dementia: 'yes', walk: 'no' })).not.toContain('dementia')
+    expect(ids({ tube: 'airway' })).toEqual(['nursing', 'ltc'])
+    expect(ids({ tube: 'basic', age: 'under60', cert: 'yes' })).toEqual(['disability', 'ltc', 'nursing'])
+    expect(ids({ psych: 'yes' })[0]).toBe('psych')
+  })
+  it('補助金額', () => {
+    const s = (a: Answers) => facilitySubsidy({ ...base, ...a })
+    expect(s({ level: '4' }).monthly).toBe(15000)
+    expect(s({ cert: 'yes' }).monthly).toBe(15000)
+    expect(s({ before112: 'yes' }).monthly).toBe(5000)
+    expect(s({ cert: 'yes', other: 'disability' })).toMatchObject({ kind: 'topup', monthly: 5000 })
+    expect(s({ level: '4', other: 'public' }).monthly).toBe(0)
+    expect(s({}).kind).toBe('none')
+    expect(s({ level: 'none' }).kind).toBe('assess')
+  })
+  it('第 4 級以上不用問 112 年以前入住', () => {
+    const { asked } = run('facility', { ...base, level: '4' })
+    expect(asked).not.toContain('before112')
+    expect(asked).not.toContain('walk')
   })
 })

@@ -24,7 +24,12 @@ export interface CostInput {
   remoteTown: boolean
   tripPrice: number
   trips: number
-  aids: number
+  /** 輔具：3 年內要買或租的件數 */
+  aidsItems: Record<string, number>
+  /** 買的價錢比補助上限多出來的錢 */
+  aidsExtra: number
+  /** 第二組：智慧科技輔具租金總額 */
+  aidsSmart: number
   /** 輔具：第一組 4 萬或第二組 6 萬（115 年 7 月起） */
   aidsGroup: 1 | 2
   /** 照顧及專業服務：每月次數 */
@@ -40,7 +45,9 @@ export const defaultCost = (): CostInput => ({
   remoteTown: false,
   tripPrice: 0,
   trips: 0,
-  aids: 0,
+  aidsItems: {},
+  aidsExtra: 0,
+  aidsSmart: 0,
   aidsGroup: 1,
   care: {},
   respite: {},
@@ -74,7 +81,7 @@ interface State {
   clearAll: () => void
 }
 
-const empty = (): Record<FlowId, Answers> => ({ ltc: {}, carer: {}, disability: {}, barthel: {} })
+const empty = (): Record<FlowId, Answers> => ({ ltc: {}, carer: {}, disability: {}, barthel: {}, facility: {} })
 
 export const useStore = create<State>()(
   persist(
@@ -119,7 +126,7 @@ export const useStore = create<State>()(
       partialize: (s) => ({ fontSize: s.fontSize, answers: s.answers, saved: s.saved, cost: s.cost }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>
-        return { ...current, ...p, cost: { ...defaultCost(), ...p.cost } }
+        return { ...current, ...p, answers: { ...empty(), ...p.answers }, cost: { ...defaultCost(), ...p.cost } }
       },
     },
   ),

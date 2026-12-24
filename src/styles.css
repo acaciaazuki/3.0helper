@@ -1850,3 +1850,60 @@ details.items {
     width: 50px;
   }
 }
+
+/* ───────── 三類付費、輔具標籤、找適合的機構 ───────── */
+.seg-sub {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.pay-table {
+  font-size: min(0.95rem, 4.6vw);
+}
+.free-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  background: #e3f3e6;
+  color: #1f5130;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.zone-list {
+  margin-top: 0.6rem;
+}
+.zone-now {
+  background: #eef4ef;
+  border-radius: 8px;
+}
+.facility-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.facility-list li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.facility-list li:first-child {
+  padding-top: 0;
+}
+.facility-list h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  color: var(--primary-dark);
+}
+.facility-list p {
+  margin: 0.3rem 0;
+}
+.facility-list .map-card {
+  height: auto;
+  margin-top: 0.6rem;
+  border-color: var(--line);
+  box-shadow: none;
+}
+.facility-link {
+  margin-top: 0.8rem;
+}

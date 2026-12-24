@@ -1,3 +1,4 @@
+import { PayClassList, PayClassTable } from '../components/PayClass'
 import { CallButton, Card, Sources } from '../components/ui'
 import { SOURCES } from '../data/meta'
 
@@ -16,7 +17,7 @@ interface Step {
 export const PROCESS_STEPS: Step[] = [
   {
     title: '提出申請',
-    what: '打 1966（前 5 分鐘免費），或到各縣市長照管理中心、區公所、衛生所申請。住院中可以請醫院的「出院準備服務」（醫院幫病人安排出院後照顧的人）幫忙申請。',
+    what: '打 1966（前 5 分鐘免費），或到各縣市長照管理中心、區公所、衛生所申請，也可以在衛福部長照專區的網站線上申請。住院中可以請醫院的「出院準備服務」（醫院幫病人安排出院後照顧的人）幫忙申請。',
     wait: '當天',
     contact: '不用等，由你主動打電話',
     you: '1966（前 5 分鐘免費；週一到週五 8:30–12:00、13:30–17:30）',
@@ -138,9 +139,14 @@ export function ProcessScreen() {
         <ul className="bullets">
           <li>開始服務以後，自己付的部分是付給提供服務的單位（例如居家服務單位、日照中心、交通接送單位），通常每個月收一次。</li>
           <li>付錢的時候，記得跟服務單位要收據，上面會寫用了哪些服務、幾次、多少錢。</li>
-          <li>低收入戶、中低收入戶，在補助額度內自己不用付。</li>
+          <li>在補助額度內，第一類不用付，第二類和第三類要付一部分。</li>
           <li>對金額有疑問，先問個案管理員，他可以幫你對照照顧計畫。</li>
         </ul>
+        <details className="fold">
+          <summary>第一、二、三類怎麼分？各付多少？</summary>
+          <PayClassList />
+          <PayClassTable />
+        </details>
       </Card>
 
       <Card title="一個人住，或子女不在身邊，誰能幫忙申請？">

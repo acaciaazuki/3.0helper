@@ -1,12 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { PayClassList, PayClassTable } from '../components/PayClass'
 import { Card, Sources } from '../components/ui'
 import {
+  AIDS_GROUPS,
+  AIDS_GROUP2_HOME_LIMIT,
   AIDS_LIMITS,
+  AIDS_RATE,
   CARE_GROUPS,
   CARE_LIMIT,
   CARE_RATE,
   COUNTIES,
   INCOME_LABEL,
+  INCOME_SHORT,
   LEVELS,
   RESPITE_ITEMS,
   RESPITE_RATE,
@@ -20,11 +25,13 @@ import {
   priceOf,
   respiteLimit,
   split,
+  splitAids,
   sumItems,
   zoneOf,
   type Income,
   type Item,
   type Split,
+  type Zone,
 } from '../data/cost'
 import { SOURCES } from '../data/meta'
 import { useStore } from '../store'
@@ -34,8 +41,6 @@ const COMMON_CODES = ['BA07', 'BA05', 'BA02']
 
 /** 從其他頁按「算算看」進來時，要捲到哪一區 */
 export const COST_FOCUS_KEY = 'costFocus'
-
-const AIDS_RATE: Record<Income, number> = { low: 0, mid: 0.1, general: 0.3 }
 
 type Tab = 'cost-care' | 'cost-transport' | 'cost-respite' | 'cost-aids'
 const TABS: { id: Tab; name: string; per: string }[] = [
@@ -90,8 +95,22 @@ export function CostScreen() {
   const respite = split(sumItems(RESPITE_ITEMS, cost.respite, remote), rLimit, RESPITE_RATE[income])
 
   // 輔具（3 年）
-  const AIDS_LIMIT = AIDS_LIMITS[cost.aidsGroup ?? 1]
-  const aids = split(cost.aids, AIDS_LIMIT, AIDS_RATE[income])
+  const aidsGroup = cost.aidsGroup ?? 1
+  const AIDS_LIMIT = AIDS_LIMITS[aidsGroup]
+  const aidsGroups = AIDS_GROUPS.map((g) => ({ ...g, items: g.items.filter((it) => aidsGroup === 1 || it.group2) })).filter((g) => g.items.length)
+  const aidsItems = aidsGroups.flatMap((g) => g.items)
+  const smartRent = aidsGroup === 2 ? cost.aidsSmart : 0
+  const sumAids = (keep: (it: Item) => boolean) => sumItems(aidsItems.filter(keep), cost.aidsItems, false)
+  const aids = splitAids(
+    {
+      free: sumAids((it) => !!it.free),
+      home: sumAids((it) => !!it.home),
+      other: sumAids((it) => !it.free && !it.home) + smartRent,
+      extra: cost.aidsExtra,
+    },
+    aidsGroup,
+    AIDS_RATE[income],
+  )
 
   const monthlyPay = care.pay + (transport?.pay ?? 0)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -130,14 +149,18 @@ export function CostScreen() {
       limit: AIDS_LIMIT,
       s: aids,
       rate: AIDS_RATE[income],
-      lines: cost.aids > 0 ? [{ key: 'aids', name: '輔具總價', detail: '', amount: cost.aids }] : [],
+      lines: [
+        ...linesOf(aidsItems, cost.aidsItems),
+        ...(smartRent > 0 ? [{ key: 'smart', name: '智慧科技輔具租金', detail: '', amount: smartRent }] : []),
+        ...(cost.aidsExtra > 0 ? [{ key: 'extra', name: '比補助上限多的錢', detail: '', amount: cost.aidsExtra }] : []),
+      ],
     },
   ]
   const picked: Record<Tab, number> = {
     'cost-care': linesOf(usableCare, cost.care).length,
     'cost-transport': transport && transport.total > 0 ? 1 : 0,
     'cost-respite': linesOf(RESPITE_ITEMS, cost.respite).length,
-    'cost-aids': cost.aids > 0 ? 1 : 0,
+    'cost-aids': aids.total > 0 ? 1 : 0,
   }
   const next = TABS[TABS.findIndex((t) => t.id === tab) + 1]
   const panel = <SelectedPanel panels={panels} monthlyPay={monthlyPay} />
@@ -159,14 +182,20 @@ export function CostScreen() {
             ))}
           </div>
         </Field>
-        <Field label="家裡的經濟狀況" help="影響自己付的比例，不影響補助的總額度。">
-          <div className="seg seg-3" role="group" aria-label="經濟狀況">
+        <Field label="他是第幾類？" help="影響自己付的比例，不影響補助的總額度。">
+          <div className="seg seg-3" role="group" aria-label="長照身分類別">
             {(Object.keys(INCOME_LABEL) as Income[]).map((k) => (
               <button key={k} type="button" aria-pressed={income === k} onClick={() => setCost({ income: k })}>
                 {INCOME_LABEL[k]}
+                <small className="seg-sub">{INCOME_SHORT[k]}</small>
               </button>
             ))}
           </div>
+          <details className="fold">
+            <summary>不知道是第幾類？看怎麼分、各付多少</summary>
+            <PayClassList />
+            <PayClassTable />
+          </details>
         </Field>
         <div className="field-pair">
         <Field label="住在原住民族地區或離島嗎？" help="這些地方的價格大約多 20%。">
@@ -193,7 +222,7 @@ export function CostScreen() {
       <Card title="照顧及專業服務（每個月）">
         <LimitLine amount={careLimit} per="月" note={`第 ${level} 級${foreignCarer ? `，有請外籍看護只能用 ${money(CARE_LIMIT[level])} 的 30%` : ''}；額度內自己付 ${pct(CARE_RATE[income])}`} />
         <p>按 ＋ 選服務和次數，按 − 減少。</p>
-        {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。</p>}
+        {foreignCarer && <p className="note">有請外籍看護的家庭，不能用照服員到家的居家服務，所以下面沒有列出。到宅沐浴車例外，第 5 級以上可以用。</p>}
         <ItemList
           title="常用的服務"
           items={commonItems}
@@ -273,9 +302,13 @@ export function CostScreen() {
             amount={TRANSPORT_LIMIT[zone]}
             per="月"
             estimate={Math.floor(TRANSPORT_LIMIT[zone] * TRANSPORT_RATE[zone][income])}
-            note={`第 ${zone} 區；額度內自己付 ${pct(TRANSPORT_RATE[zone][income])}`}
+            note={`第 ${zone} 區；${INCOME_LABEL[income]}額度內自己付 ${pct(TRANSPORT_RATE[zone][income])}`}
           />
         )}
+        <p>
+          <strong>第一類不用付，第二類和第三類都要付。</strong>付多少看住在哪一區。
+        </p>
+        <ZoneTable current={zone} />
         <details className="fold">
           <summary>不知道一趟車資要多少？</summary>
           <ul className="bullets">
@@ -312,7 +345,7 @@ export function CostScreen() {
 
       <div id="cost-aids" className="cost-tab" hidden={tab !== 'cost-aids'}>
       <Card title="輔具和居家無障礙（每 3 年）">
-        <Field label="選哪一組補助？" help="兩組只能選一組。第二組可以租智慧科技輔具，但居家無障礙改善 3 年最多 2 萬元。">
+        <Field label="選哪一組補助？" help={`兩組只能選一組。第二組可以租智慧科技輔具，但居家無障礙 3 年最多 ${money(AIDS_GROUP2_HOME_LIMIT)}，輪椅和照顧床等一般輔具大多不能選。115 年 6 月 30 日以前已經拿過第一組的人，要滿 3 年才能申請第二組。`}>
           <div className="seg seg-2" role="group" aria-label="輔具補助組別">
             <button type="button" aria-pressed={(cost.aidsGroup ?? 1) === 1} onClick={() => setCost({ aidsGroup: 1 })}>
               第一組：3 年 40,000 元（一般輔具、居家無障礙）
@@ -325,13 +358,34 @@ export function CostScreen() {
         <LimitLine
           amount={AIDS_LIMIT}
           per="3年"
-          estimate={Math.floor(AIDS_LIMIT * AIDS_RATE[income])}
-          note={`額度內自己付 ${pct(AIDS_RATE[income])}`}
+          note={
+            income === 'low'
+              ? '第一類額度內不用付'
+              : `${INCOME_LABEL[income]}額度內自己付 ${pct(AIDS_RATE[income])}${aidsGroup === 1 ? '，寫「額度內不用付」的輔具除外' : ''}`
+          }
         />
-        <Field label="輔具總價" help="輪椅、助行器、洗澡椅、扶手、斜坡等加起來。每一項另有補助上限，以核定為準。">
-          <NumberInput value={cost.aids} unit="元" onChange={(v) => setCost({ aids: v })} />
+        <p>按 ＋ 選輔具。列出的金額是政府補助的上限，買之前要先評估和核定。</p>
+        {aidsGroups.map((g) => (
+          <ItemList
+            key={g.id}
+            title={g.title}
+            items={g.items}
+            counts={cost.aidsItems}
+            remote={false}
+            collapsible
+            defaultOpen={g.items.some((it) => (cost.aidsItems[it.code] ?? 0) > 0)}
+            onChange={(code, n) => setCost({ aidsItems: { ...cost.aidsItems, [code]: n } })}
+          />
+        ))}
+        {aidsGroup === 2 && (
+          <Field label="智慧科技輔具的租金總共多少？" help="移位、移動、洗澡和排泄、照顧床、安全看視這 5 類。租金由出租的單位訂，先問清楚再填。">
+            <NumberInput value={cost.aidsSmart} unit="元" onChange={(v) => setCost({ aidsSmart: v })} />
+          </Field>
+        )}
+        <Field label="買的價錢比上面的金額貴嗎？" help="填總共貴多少，這部分要全部自己付。沒有就不用填。">
+          <NumberInput value={cost.aidsExtra} unit="元" onChange={(v) => setCost({ aidsExtra: v })} />
         </Field>
-        <SplitBox s={aids} rate={AIDS_RATE[income]} limit={AIDS_LIMIT} period="3 年內" />
+        <SplitBox s={aids} rate={AIDS_RATE[income]} limit={AIDS_LIMIT} period="3 年內" mixed />
       </Card>
       </div>
 
@@ -351,7 +405,7 @@ export function CostScreen() {
       <details className="fold fold-card">
         <summary>注意事項</summary>
         <ol className="formula">
-          <li>照顧及專業服務的補助額度，當月沒用完可以保留 6 個月。</li>
+          <li>照顧及專業服務、交通接送的額度，當月沒用完可以保留 6 個月（6 個月算一期，期滿就歸零）。</li>
           <li>
             基本身體清潔（BA01）包含：梳頭修面、穿脫衣服、床上擦澡、床上洗頭、排泄物清理（含當次更換尿布、倒尿袋等）。
           </li>
@@ -484,6 +538,7 @@ function ItemList(props: {
         <li key={it.code} className={(props.counts[it.code] ?? 0) > 0 ? 'item-row picked' : 'item-row'}>
           <div className="item-text">
             <strong>{it.name}</strong>
+            {it.free && <span className="free-tag">額度內不用付</span>}
             <span className="item-code-small">{it.displayCode ?? it.code}</span>
             <p>{it.desc}</p>
           </div>
@@ -513,7 +568,7 @@ function ItemList(props: {
   )
 }
 
-function SplitBox({ s, rate, limit, period }: { s: Split; rate: number; limit: number; period: string }) {
+function SplitBox({ s, rate, limit, period, mixed }: { s: Split; rate: number; limit: number; period: string; mixed?: boolean }) {
   if (s.total === 0) {
     return (
       <p className="split-empty" aria-live="polite">
@@ -535,7 +590,9 @@ function SplitBox({ s, rate, limit, period }: { s: Split; rate: number; limit: n
         </p>
       </div>
       <p className="split-more">
-        {s.over > 0
+        {mixed
+          ? `額度內自己付 ${money(s.copay)}${s.over > 0 ? `；另外 ${money(s.over)} 超過補助，要全部自己付` : `，還剩 ${money(limit - s.covered)} 的額度可以用`}。`
+          : s.over > 0
           ? `額度內自己付 ${pct(rate)}，是 ${money(s.copay)}；超過額度的 ${money(s.over)} 要全部自己付。`
           : `自己付 ${pct(rate)}，還剩 ${money(limit - s.covered)} 的額度可以用。`}
       </p>
@@ -646,5 +703,30 @@ function LimitLine({ amount, per, estimate, note }: { amount: number; per: strin
       )}
       {note && <p className="small">{note}</p>}
     </div>
+  )
+}
+
+/** 交通接送：四區各有哪些縣市、額度和三類的自付比例 */
+function ZoneTable({ current }: { current: Zone | null }) {
+  const zones: Zone[] = [1, 2, 3, 4]
+  return (
+    <details className="fold">
+      <summary>看四區的縣市和自付比例</summary>
+      <ul className="bullets zone-list">
+        {zones.map((z) => (
+          <li key={z} className={z === current ? 'zone-now' : undefined}>
+            <strong>
+              第 {z} 區{z === current ? '（你選的）' : ''}：
+            </strong>
+            每月最多 {money(TRANSPORT_LIMIT[z])}。第二類付 {pct(TRANSPORT_RATE[z].mid)}，第三類付 {pct(TRANSPORT_RATE[z].general)}。
+            <br />
+            {COUNTIES.filter((c) => c.zone === z)
+              .map((c) => c.name)
+              .join('、')}
+            {z === 4 && '，還有其他縣市的偏遠鄉鎮'}
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
