@@ -1536,3 +1536,42 @@ details.items {
     grid-column: span 3;
   }
 }
+
+/* ───────── 依長照等級找服務 ───────── */
+.level-seg {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.level-seg button {
+  font-size: 1.3rem;
+}
+.level-seg .level-wide {
+  grid-column: span 2;
+  font-size: 1.05rem;
+}
+.level-heading {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.3rem;
+  color: var(--primary-dark);
+}
+.level-quota strong {
+  font-size: 1.4rem;
+  color: var(--primary-dark);
+}
+.level-nearby {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+.level-nearby .map-card {
+  height: auto;
+  border-color: var(--line);
+  box-shadow: none;
+}
+@media (min-width: 640px) {
+  .level-seg {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .level-seg .level-wide {
+    grid-column: span 4;
+  }
+}

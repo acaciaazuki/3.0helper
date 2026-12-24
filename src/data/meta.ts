@@ -3,7 +3,7 @@ import type { Source } from './types'
 /** 所有內容最後一次對照官方資料的日期 */
 export const CHECKED_DATE = '2026年12月23日'
 
-export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost' | 'process' | 'subsidy', Source[]> = {
+export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost' | 'process' | 'subsidy' | 'levels', Source[]> = {
   subsidy: [
     { title: '中低收入老人生活津貼發給辦法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0050045' },
     { title: '中低收入老人特別照顧津貼發給辦法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0050149' },
@@ -13,6 +13,13 @@ export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost' | 'process'
     { title: '長期照顧服務申請及給付辦法（114年6月19日修正）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059' },
     { title: '衛福部：長照服務申請及給付辦法修正（115年起擴大對象）', url: 'https://www.mohw.gov.tw/cp-7177-82811-1.html' },
     { title: '衛福部：長照3.0 住宿式機構補助調高', url: 'https://www.mohw.gov.tw/cp-16-87895-1.html' },
+  ],
+  levels: [
+    { title: '衛福部長照專區（1966）：申請長照服務（各等級額度）', url: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
+    { title: '長期照顧服務申請及給付辦法（附表二額度、附表四到宅沐浴車）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059' },
+    { title: '衛福部：第 2 級以上都可以申請交通接送', url: 'https://mohw.gov.tw/cp-16-65958-1.html' },
+    { title: '衛福部：住宿式機構補助調高（第 4 級以上）', url: 'https://www.mohw.gov.tw/cp-16-87895-1.html' },
+    { title: '衛福部：長照服務介紹（第 1 級可用社區據點、喘息額度）', url: 'https://www.mohw.gov.tw/dl-102933-bb6a9ed0-3b37-4a82-9577-92ce6b6fecfd.html' },
   ],
   carer: [
     { title: '勞動部：八十歲免評聘看護移工 8/1 上路', url: 'https://www.mol.gov.tw/1607/1632/1633/81743/post' },
@@ -54,3 +61,6 @@ export const PHONES: Phone[] = [
   { number: '113', dial: '113', name: '保護專線', what: '家暴、老人或身障者被虐待、被疏忽' },
   { number: '165', dial: '165', name: '反詐騙諮詢專線', what: '接到要你匯錢、給提款卡或密碼的電話' },
 ]
+
+/** 用 Google 地圖找附近的單位 */
+export const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`

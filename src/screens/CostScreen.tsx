@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Card, Sources } from '../components/ui'
 import {
+  AIDS_LIMITS,
   CARE_GROUPS,
   CARE_LIMIT,
   CARE_RATE,
@@ -34,7 +35,6 @@ const COMMON_CODES = ['BA07', 'BA05', 'BA02']
 /** 從其他頁按「算算看」進來時，要捲到哪一區 */
 export const COST_FOCUS_KEY = 'costFocus'
 
-const AIDS_LIMITS = { 1: 40000, 2: 60000 } as const
 const AIDS_RATE: Record<Income, number> = { low: 0, mid: 0.1, general: 0.3 }
 
 export function CostScreen() {

@@ -256,6 +256,18 @@
   background: #ccf2e0;
   color: #0b8063;
 }
+.qcard.sky {
+  background: #eff5fc;
+  border-color: #c9d8ea;
+}
+.qcard.sky .qcard-icon {
+  background: #dbe7f5;
+  color: #10417a;
+}
+/* 卡片是單數時，最後一張排滿整列 */
+.qcard:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .qcard.apricot {
   background: #fff5ea;
   border-color: #f5dcc0;

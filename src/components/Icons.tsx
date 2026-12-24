@@ -140,3 +140,11 @@ export function FolderIcon() {
     </svg>
   )
 }
+
+export function LevelsIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4 20v-4h4v4M10 20v-8h4v8M16 20V6h4v14M2.5 20h19" />
+    </svg>
+  )
+}
