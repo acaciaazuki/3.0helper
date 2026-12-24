@@ -282,7 +282,10 @@ describe('結果頁的按鈕', () => {
     expect((screen.getByRole('button', { name: '✓ 已經存好了' }) as HTMLButtonElement).disabled).toBe(true)
     expect(useStore.getState().saved.length).toBe(1)
 
-    act(() => useStore.getState().reset('ltc'))
+    // 大括號不能省：reset 會回傳 Promise，act 會以為是非同步的
+    act(() => {
+      useStore.getState().reset('ltc')
+    })
     await goto('#/')
     expect(screen.getByText(/看我存下來的結果（1 筆）/).getAttribute('href')).toBe('#/saved')
     await goto('#/saved')
