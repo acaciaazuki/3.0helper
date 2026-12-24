@@ -1585,6 +1585,9 @@ details.items {
 @media (max-width: 379px) {
   .level-table th,
   .level-table td {
-    padding: 0.4rem 0.3rem;
+    padding: 0.4rem 0.25rem;
+  }
+  .level-table thead th {
+    word-break: break-all;
   }
 }
