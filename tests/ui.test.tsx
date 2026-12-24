@@ -167,6 +167,20 @@ describe('費用試算畫面', () => {
     expect(screen.getAllByText('104 元').length).toBeGreaterThan(0)
     expect(screen.getAllByText('546 元').length).toBeGreaterThan(0)
   })
+  it('一次只看一種服務，從算算看進來會打開那一種', async () => {
+    useStore.getState().resetCost()
+    await goto('#/services')
+    render(<App />)
+    const link = [...document.querySelectorAll<HTMLAnchorElement>('.calc-link')][1]
+    fireEvent.click(link)
+    cleanup()
+    await goto('#/cost')
+    render(<App />)
+    const shown = () => [...document.querySelectorAll('.cost-tab')].filter((e) => !(e as HTMLElement).hidden).map((e) => e.id)
+    expect(shown()).toEqual(['cost-transport'])
+    fireEvent.click(screen.getByText(/接著看喘息服務/))
+    expect(shown()).toEqual(['cost-respite'])
+  })
   it('有外籍看護時不列居家服務', async () => {
     useStore.getState().resetCost()
     useStore.getState().setCost({ foreignCarer: true })

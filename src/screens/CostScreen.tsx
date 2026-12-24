@@ -145,9 +145,9 @@ export function CostScreen() {
   return (
     <div className="cost">
       <h1 className="page-title">長照費用試算</h1>
+      <p className="intro">先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</p>
       <div className="cost-layout">
       <div className="cost-main">
-      <p className="intro">先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</p>
 
       <Card title="1. 他的狀況">
         <Field label="長照等級" help="數字越大，代表越需要照顧。還沒評估可以先選一個試試看：2–3 級大約是輕度，4–6 級是中度，7–8 級是重度。">
@@ -483,10 +483,8 @@ function ItemList(props: {
         <li key={it.code} className={(props.counts[it.code] ?? 0) > 0 ? 'item-row picked' : 'item-row'}>
           <div className="item-text">
             <strong>{it.name}</strong>
-            <p>
-              {it.desc}
-              <span className="item-code-small">（代碼 {it.displayCode ?? it.code}）</span>
-            </p>
+            <span className="item-code-small">{it.displayCode ?? it.code}</span>
+            <p>{it.desc}</p>
           </div>
           <span className="item-price">
             {money(priceOf(it, props.remote))}／{it.unit}
@@ -573,7 +571,7 @@ function QuotaBar({ limit, used, period }: { limit: number; used: number; period
           {period}額度剩 <strong>{money(remaining)}</strong>
         </span>
         <span className="small">
-          已用 {money(Math.min(used, limit))}／{money(limit)}
+          共 {money(limit)}
         </span>
       </div>
       <div
@@ -600,7 +598,7 @@ function SelectedPanel({ panels, monthlyPay }: { panels: Panel[]; monthlyPay: nu
       <p className="selected-total">
         每月自己付 <strong>{money(monthlyPay)}</strong>
       </p>
-      <p className="small">照顧服務加交通接送。喘息和輔具分開算。</p>
+      <p className="small">照顧加交通，喘息和輔具另計。</p>
       {!anything && <p className="small">還沒選服務，按 ＋ 就會列在這裡。</p>}
       {panels.map((p) => (
         <section key={p.title} className="selected-group">

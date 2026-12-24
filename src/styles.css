@@ -1744,6 +1744,10 @@ details.items {
   .seg-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .seg-3 button {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
   .field-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1759,7 +1763,7 @@ details.items {
     width: 6rem;
   }
   .item-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) 7.6rem auto;
   }
   .item-text {
     grid-column: auto;
