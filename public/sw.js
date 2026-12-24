@@ -1,5 +1,5 @@
 // 只快取本站自己的檔案；外部網站（政府網站、地圖）一律不碰
-const CACHE = 'ltc-helper-v2'
+const CACHE = 'ltc-helper-v3'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => {
@@ -36,7 +36,9 @@ self.addEventListener('fetch', (event) => {
       (hit) =>
         hit ||
         fetch(req).then((res) => {
-          if (res.ok) {
+          // 網站剛更新時，檔案可能還沒到位，伺服器會先回一頁 HTML；存起來的話版面會一直是亂的
+          const isPage = (res.headers.get('content-type') || '').includes('text/html')
+          if (res.ok && !isPage) {
             const copy = res.clone()
             caches.open(CACHE).then((c) => c.put(req, copy))
           }
