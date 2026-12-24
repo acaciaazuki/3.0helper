@@ -61,6 +61,30 @@ export function AboutScreen() {
           <li>「Google 地圖」是 Google 的商標；本站只提供連結，和 Google 沒有合作關係。</li>
         </ul>
       </Card>
+
+      <Card title="歡迎轉載">
+        <p>
+          本站自己寫的說明文字和整理內容，採用
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener noreferrer">
+            創用 CC 姓名標示－非商業性 4.0 國際授權
+          </a>
+          。
+        </p>
+        <ul className="bullets">
+          <li>可以免費轉載、分享、改寫，例如印給長輩看、放在社區或機構的公布欄。</li>
+          <li>轉載時請註明出處「長照申請小幫手」和網址。</li>
+          <li>不能拿去賣錢或做商業用途。</li>
+        </ul>
+        <p className="small">政府機關的法規和公告內容，請依各機關的規定使用。</p>
+      </Card>
+
+      <Card title="聯絡我們">
+        <p>發現內容有錯、規定改了，或有建議，歡迎寫信告訴我們：</p>
+        <p>
+          <a className="contact-mail" href="mailto:acacia.qiqi@gmail.com">acacia.qiqi@gmail.com</a>
+        </p>
+        <p className="small">這個信箱不能幫忙申請或查個案進度。申請長照請打 1966（前 5 分鐘免費）。</p>
+      </Card>
     </div>
   )
 }

@@ -71,9 +71,16 @@ export function App() {
       <footer className="footer">
         <p>結果僅供參考，實際以長照管理中心、勞動部及社政單位評估為準。</p>
         <p className="no-print">
-          <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>　·　<a href="#/resources">常用電話</a>　·　<a href="#/about">關於與隱私</a>
+          <a href="tel:1966">長照專線 1966（前 5 分鐘免費）</a>　·　<a href="#/resources">常用電話</a>　·　<a href="#/about">關於與隱私</a>　·　<a href="mailto:acacia.qiqi@gmail.com">回報錯誤</a>
         </p>
         <VisitCounter />
+        <p className="license-line">
+          本站文字採用{' '}
+          <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener noreferrer">
+            CC BY-NC 4.0
+          </a>{' '}
+          授權，歡迎非營利轉載，請註明出處。
+        </p>
       </footer>
     </>
   )

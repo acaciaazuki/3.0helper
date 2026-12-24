@@ -1581,3 +1581,12 @@ details.items {
   color: var(--muted);
   margin-top: 0.4rem;
 }
+.license-line {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.contact-mail {
+  font-size: 1.15rem;
+  font-weight: 700;
+  word-break: break-all;
+}
