@@ -16,5 +16,7 @@
       "database_name": "ltc-helper-counter",
       "database_id": "19e70df0-e819-4c7d-83bc-fb917e54f3c3"
     }
-  ]
+  ],
+  // 開 PR 時的預覽網站：故意不接資料庫，預覽時不會動到正式的瀏覽人次（數字會自動不顯示）
+  "previews": {}
 }
