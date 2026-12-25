@@ -1,5 +1,6 @@
 import { PageHead } from './ui'
 import { EditIcon } from './Icons'
+import { YesNoMark } from './YesNoMark'
 import { answerLabel, answeredPath } from '../data/flows'
 import type { Answers, Flow } from '../data/types'
 
@@ -36,7 +37,10 @@ export function AnswerList({ flow, answers, changed, onPick, onDone }: Props) {
             <button type="button" className="answer-row" onClick={() => onPick(id)}>
               <span className="answer-row-text">
                 <span>{flow.questions[id].text}</span>
-                <strong>{answerLabel(flow.questions[id], answers[id]!)}</strong>
+                <strong className="yn-inline">
+                  {flow.questions[id].kind === 'yesno' && <YesNoMark value={answers[id]!} />}
+                  {answerLabel(flow.questions[id], answers[id]!)}
+                </strong>
               </span>
               <span className="answer-row-edit">修改</span>
             </button>

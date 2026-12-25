@@ -57,3 +57,5 @@ npm run build    # 輸出到 dist/
 - Google 登入與 Google Drive（appDataFolder）同步答案
 - 透過 Cloudflare Worker 代理 Google Places，直接在站內列出附近據點
 - Capacitor 包成 iOS App（共用同一份程式）
+
+- **不識字也能作答**：「是」有綠圈、「否」有紅叉、不確定有問號（`src/components/YesNoMark.tsx`）

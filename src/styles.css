@@ -2102,3 +2102,12 @@ details.items[open] > summary::before,
 .sister-site > svg { flex: none; width: 1.4rem; height: 1.4rem; color: #5b4bc4; }
 /* 手機上七個等級排成兩排，按鈕才夠大 */
 @media (max-width: 560px) { .seg-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 是＝綠圈、否＝紅叉：不識字也分得出來 */
+.yn-mark { flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; }
+.yn-inline { display: inline-flex; align-items: center; gap: 0.45rem; }
+.yn-inline .yn-mark { width: 1.5em; height: 1.5em; }
+.yn-label { display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; }
+.btn-unsure .yn-mark { background: #fff; }
+.answers-yesno .btn .yn-mark { width: 46px; height: 46px; }
+.answers-yesno .btn-unsure .yn-mark { width: 38px; height: 38px; }
