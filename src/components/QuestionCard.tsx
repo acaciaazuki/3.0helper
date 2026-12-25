@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AnswerValue, Question } from '../data/types'
 import { SpeakButton } from './ui'
+import { YesNoMark } from './YesNoMark'
 
 interface Props {
   question: Question
@@ -36,14 +37,26 @@ export function QuestionCard({ question, label, previous, onAnswer, onBack, back
       {question.kind === 'yesno' && (
         <div className="answers answers-yesno">
           <button type="button" className="btn btn-yes" aria-pressed={pressed('yes')} onClick={() => onAnswer('yes')}>
-            是{previous === 'yes' && <Chosen />}
+            <span className="yn-label">
+              <YesNoMark value="yes" />
+              是
+            </span>
+            {previous === 'yes' && <Chosen />}
           </button>
           <button type="button" className="btn btn-no" aria-pressed={pressed('no')} onClick={() => onAnswer('no')}>
-            否{previous === 'no' && <Chosen />}
+            <span className="yn-label">
+              <YesNoMark value="no" />
+              否
+            </span>
+            {previous === 'no' && <Chosen />}
           </button>
           {question.allowUnsure && (
             <button type="button" className="btn btn-unsure" aria-pressed={pressed('unsure')} onClick={() => onAnswer('unsure')}>
-              不確定{previous === 'unsure' && <Chosen />}
+              <span className="yn-label">
+                <YesNoMark value="unsure" />
+                不確定
+              </span>
+              {previous === 'unsure' && <Chosen />}
             </button>
           )}
         </div>

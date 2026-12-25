@@ -1,12 +1,13 @@
+import { Ico, NotebookIcon, TrashIcon } from '../components/Icons'
 import { CHECKED_DATE } from '../data/meta'
 import { useStore } from '../store'
-import { Card } from '../components/ui'
+import { Card, PageHead } from '../components/ui'
 
 export function AboutScreen() {
   const clearAll = useStore((s) => s.clearAll)
   return (
     <div>
-      <h1 className="page-title">關於這個網站和隱私</h1>
+      <PageHead title="關於這個網站和隱私" tone="lavender" icon={<NotebookIcon />} />
 
       <Card title="這個網站在做什麼">
         <p>用簡單的是/否問題，幫長者和家人先了解能不能申請長照服務、外籍看護和身心障礙證明，以及要怎麼申請。</p>
@@ -36,6 +37,9 @@ export function AboutScreen() {
             <strong>按「地圖」</strong>會打開 Google 地圖；按官方網站連結會打開政府網站。這些網站有自己的隱私權政策。
           </li>
           <li>
+            <strong>按「用 LINE 傳」</strong>會打開 LINE，由你自己選要傳給誰。傳出去的只有網址，不會附上你的答案。
+          </li>
+          <li>
             <strong>按電話按鈕</strong>是用你的手機撥號，網站看不到你打給誰。
           </li>
           <li>
@@ -50,7 +54,7 @@ export function AboutScreen() {
             alert('已經清除這台裝置上的所有答案和存下來的結果。')
           }}
         >
-          🗑️ 清除所有答案和存下來的結果
+          <Ico><TrashIcon /></Ico>清除所有答案和存下來的結果
         </button>
       </Card>
 

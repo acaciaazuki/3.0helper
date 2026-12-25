@@ -1,3 +1,4 @@
+import { PinIcon } from '../components/Icons'
 import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
 import { CallButton, Card, Sources, Steps, Verdict } from '../components/ui'
@@ -60,7 +61,7 @@ function FacilityResult({ a, actions }: { a: Answers; actions: ReactNode }) {
                 {t.note && <p className="small">{t.note}</p>}
                 <p className="small">{SUBSIDY_LABEL(t)}</p>
                 <a className="map-card" href={mapUrl(t.map)} target="_blank" rel="noopener noreferrer">
-                  <span aria-hidden="true">📍</span>
+                  <span className="ico" aria-hidden="true"><PinIcon /></span>
                   <span>找附近的{t.name}</span>
                 </a>
               </li>

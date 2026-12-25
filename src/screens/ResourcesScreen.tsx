@@ -1,7 +1,7 @@
+import { PhoneIcon, PinIcon } from '../components/Icons'
 import { OLD_AGE_ALLOWANCE, money } from '../data/cost'
 import { PHONES, SOURCES, mapUrl } from '../data/meta'
-import { CallButton, Sources } from '../components/ui'
-import { PhoneIcon } from '../components/Icons'
+import { CallButton, Sources, PageHead } from '../components/ui'
 
 const MAP_SEARCHES = [
   { q: '長期照顧管理中心', label: '長期照顧管理中心（申請長照的地方）' },
@@ -23,7 +23,7 @@ export function ResourcesScreen() {
   const [main, ...others] = PHONES
   return (
     <div className="resources">
-      <h1 className="page-title">常用電話和補助</h1>
+      <PageHead title="常用電話和補助" tone="coral" icon={<PhoneIcon />} />
 
       <section className="res-section">
         <h2 className="res-title">專線電話（點一下就能撥）</h2>
@@ -64,7 +64,7 @@ export function ResourcesScreen() {
           {MAP_SEARCHES.map((m) => (
             <li key={m.q}>
               <a className="map-card" href={mapUrl(m.q)} target="_blank" rel="noopener noreferrer">
-                <span aria-hidden="true">📍</span>
+                <span className="ico" aria-hidden="true"><PinIcon /></span>
                 <span>{m.label}</span>
               </a>
             </li>

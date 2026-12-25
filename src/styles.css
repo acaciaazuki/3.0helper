@@ -1,25 +1,27 @@
 :root {
-  /* 莫蘭迪暖色系 */
-  --bg: #f8f5f0;
+  /* 和首頁同一套：米白底、深藍、粉彩 */
+  --bg: #faf8f5;
   --card: #ffffff;
-  --text: #2b302d;
-  --muted: #5a635e;
-  --line: #e2ddd4;
-  --primary: #3d5a4b;
-  --primary-dark: #2e473a;
-  --mist: #ebf0ec;
-  --apricot: #f5e8dc;
-  --no: #4a5d6e;
-  --good-bg: #ebf0ec;
-  --good-line: #3d6b52;
-  --maybe-bg: #f5e8dc;
-  --maybe-line: #a8743f;
-  --no-bg: #eef0f1;
-  --no-line: #6b7780;
-  --call: #a8433a;
+  --text: #1e293b;
+  --muted: #4b596c;
+  --line: #e6dfd3;
+  --primary: #10417a;
+  --primary-dark: #10417a;
+  --mist: #eaf1f9;
+  --apricot: #fff1e0;
+  --soft: #f6f1e8;
+  --no: #56657a;
+  --good-bg: #ecfdf5;
+  --good-line: #0b7a5c;
+  --maybe-bg: #fff5ea;
+  --maybe-line: #b45a0c;
+  --no-bg: #f1f4f8;
+  --no-line: #66758a;
+  --call: #15703a;
+  --alert: #b3372b;
   --radius: 20px;
-  --shadow: 0 4px 16px rgba(61, 90, 75, 0.06);
-  --shadow-hover: 0 10px 24px rgba(61, 90, 75, 0.12);
+  --shadow: 0 4px 16px rgba(30, 41, 59, 0.06);
+  --shadow-hover: 0 10px 24px rgba(16, 65, 122, 0.14);
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -168,7 +170,7 @@ main {
 .question-hint {
   font-size: 0.95rem;
   color: var(--muted);
-  background: #f4f2ec;
+  background: var(--soft);
   border-radius: 10px;
   padding: 0.5rem 0.75rem;
   margin: 0 0 0.6rem;
@@ -389,7 +391,7 @@ main {
   vertical-align: top;
 }
 .copay thead th {
-  background: #f1efe8;
+  background: var(--soft);
 }
 .copay .num {
   white-space: nowrap;
@@ -439,7 +441,7 @@ main {
   grid-row: span 2;
   font-size: 1.3rem;
   font-weight: 800;
-  color: var(--call);
+  color: var(--alert);
   white-space: nowrap;
 }
 .phone-name {
@@ -630,7 +632,7 @@ main {
   margin-top: 0.8rem;
   padding: 0.8rem 1rem;
   border-radius: 12px;
-  background: #f4f2ec;
+  background: var(--soft);
 }
 .split-row {
   display: flex;
@@ -642,7 +644,7 @@ main {
   color: var(--good-line);
 }
 .split-row.over strong {
-  color: var(--call);
+  color: var(--alert);
 }
 .split-row.pay {
   border-top: 2px solid var(--line);
@@ -664,7 +666,7 @@ main {
   margin: 0;
 }
 .summary .small {
-  color: #dfeee7;
+  color: #dbe7f5;
 }
 .summary strong {
   font-size: 1.35rem;
@@ -707,13 +709,13 @@ details.items[open] summary {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
-  background: #f1efe8;
+  background: var(--soft);
   border-radius: 6px;
   padding: 0.05rem 0.4rem;
   white-space: nowrap;
 }
 details.rules {
-  background: #f8faf6;
+  background: #fbfaf7;
 }
 .rules-body {
   padding: 0.4rem 0 0.6rem;
@@ -722,13 +724,13 @@ details.rules {
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted);
-  background: #f1efe8;
+  background: var(--soft);
   border-radius: 6px;
   padding: 0.05rem 0.4rem;
   white-space: nowrap;
 }
 details.rules {
-  background: #f8faf6;
+  background: #fbfaf7;
 }
 .rules-body {
   padding: 0.4rem 0 0.6rem;
@@ -802,7 +804,7 @@ details.rules {
   margin: 0.5rem 0 0;
 }
 .flow-who div {
-  background: #f4f2ec;
+  background: var(--soft);
   border-radius: 10px;
   padding: 0.4rem 0.7rem;
 }
@@ -880,14 +882,14 @@ main.wide {
   background: var(--call);
 }
 .quota-over strong {
-  color: var(--call);
+  color: var(--alert);
 }
 .quota-over p.quota-over,
 .quota-over {
   color: inherit;
 }
 p.quota-over {
-  color: var(--call);
+  color: var(--alert);
   font-weight: 700;
   font-size: 0.92rem;
   margin: 0.3rem 0 0;
@@ -1060,7 +1062,7 @@ details.items {
 .tile:focus-visible {
   transform: translateY(-3px);
   box-shadow: var(--shadow-hover);
-  border-color: #c9d6cd;
+  border-color: #c9d8ea;
 }
 .tile:active {
   transform: translateY(0);
@@ -1155,7 +1157,7 @@ details.items {
 }
 .phone-card:hover,
 .phone-card:focus-visible {
-  border-color: #3d6b52;
+  border-color: #15703a;
   box-shadow: var(--shadow-hover);
 }
 .phone-icon {
@@ -1165,7 +1167,7 @@ details.items {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #3d6b52;
+  background: #15703a;
   color: #fff;
 }
 .phone-icon svg {
@@ -1185,7 +1187,7 @@ details.items {
   font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #1f5132;
+  color: #14532d;
   line-height: 1.3;
 }
 .phone-card .phone-what {
@@ -1231,7 +1233,7 @@ details.items {
   text-decoration: none;
 }
 .map-card:hover {
-  border-color: #c9d6cd;
+  border-color: #c9d8ea;
 }
 .site-card {
   display: flex;
@@ -1509,8 +1511,8 @@ details.items {
 }
 .btn-delete {
   background: #fff;
-  color: var(--call);
-  border-color: var(--call);
+  color: var(--alert);
+  border-color: var(--alert);
 }
 .empty-box {
   padding: 1.2rem;
@@ -1601,7 +1603,7 @@ details.items {
 }
 .cost .small {
   font-size: 0.9rem;
-  color: #55605a;
+  color: #4b596c;
 }
 .cost .selected p {
   margin: 0.3rem 0;
@@ -1685,7 +1687,7 @@ details.items {
   margin: 0.1rem 0 0;
   font-size: 0.9rem;
   line-height: 1.65;
-  color: #55605a;
+  color: #4b596c;
 }
 .cost .stepper input {
   width: 3.4rem;
@@ -1726,7 +1728,7 @@ details.items {
 .split-empty {
   padding: 0.7rem 1rem;
   border-radius: 12px;
-  background: #f4f2ec;
+  background: var(--soft);
 }
 .fold > summary {
   display: flex;
@@ -1903,7 +1905,7 @@ details.items[open] > summary::before,
   padding: 0 0.5rem;
   border-radius: 8px;
   background: #e3f3e6;
-  color: #1f5130;
+  color: #14532d;
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -1943,3 +1945,172 @@ details.items[open] > summary::before,
 .facility-link {
   margin-top: 0.8rem;
 }
+
+/* ───────── 內頁標題區（和首頁卡片同一套粉彩） ───────── */
+.page-head {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0.2rem 0 1.3rem;
+  padding: 1.3rem 1.5rem;
+  border: 1.5px solid;
+  border-radius: 22px;
+}
+.page-head::after {
+  content: '';
+  position: absolute;
+  right: -70px;
+  top: -90px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+.page-head > * { position: relative; z-index: 1; }
+.page-head-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 16px;
+}
+.page-head-icon svg { width: 1.75rem; height: 1.75rem; }
+.page-head .page-title { margin: 0; font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
+.page-head .intro { margin: 0.35rem 0 0; font-size: 0.95rem; line-height: 1.65; }
+.page-head.mint { background: #ecfdf5; border-color: #bde8d5; }
+.page-head.mint .page-head-icon { background: #ccf2e0; color: #0b7a5c; }
+.page-head.sky { background: #eff5fc; border-color: #c9d8ea; }
+.page-head.sky .page-head-icon { background: #dbe7f5; color: #10417a; }
+.page-head.sand { background: #fbf7e6; border-color: #e8dfb5; }
+.page-head.sand .page-head-icon { background: #f3eac4; color: #7a5f0c; }
+.page-head.apricot { background: #fff5ea; border-color: #f5dcc0; }
+.page-head.apricot .page-head-icon { background: #fde4c8; color: #b45a0c; }
+.page-head.lavender { background: #f2f0ff; border-color: #d8d3f5; }
+.page-head.lavender .page-head-icon { background: #e1dcfb; color: #5b4bc4; }
+.page-head.coral { background: #fff0f0; border-color: #f7d1d1; }
+.page-head.coral .page-head-icon { background: #fbdcdc; color: #b3372b; }
+@media (max-width: 560px) {
+  /* 手機：圖示和標題同一排，說明文字排滿整個寬度 */
+  .page-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem 0.8rem; padding: 1rem; align-items: center; }
+  .page-head > div { display: contents; }
+  .page-head .page-title, .page-head .intro { position: relative; z-index: 1; }
+  .page-head .intro { grid-column: 1 / -1; margin: 0; }
+  .page-head-icon { width: 2.6rem; height: 2.6rem; border-radius: 13px; }
+  .page-head-icon svg { width: 1.45rem; height: 1.45rem; }
+}
+
+/* 文字旁邊的線條圖示 */
+.ico { flex: none; display: inline-flex; vertical-align: -0.22em; }
+.ico svg { width: 1.25em; height: 1.25em; }
+.ico-gap { margin-right: 0.4em; }
+.verdict-icon { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; color: #fff; }
+.verdict-icon svg { width: 1.4rem; height: 1.4rem; }
+.verdict-good .verdict-icon { background: var(--good-line); }
+.verdict-maybe .verdict-icon { background: var(--maybe-line); }
+.verdict-no .verdict-icon { background: var(--no-line); }
+.btn-speak { display: inline-flex; align-items: center; gap: 0.4rem; }
+.map-card .ico { color: #b3372b; }
+.tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 14px;
+}
+.tile-icon svg { width: 1.45rem; height: 1.45rem; }
+.tile-icon.mint { background: #ccf2e0; color: #0b7a5c; }
+.tile-icon.sky { background: #dbe7f5; color: #10417a; }
+.tile-icon.sand { background: #f3eac4; color: #7a5f0c; }
+.tile-icon.apricot { background: #fde4c8; color: #b45a0c; }
+.tile-icon.lavender { background: #e1dcfb; color: #5b4bc4; }
+
+/* ───────── 七個步驟總覽圖 ───────── */
+.steps-map { margin: 0 0 1.6rem; padding: 1.2rem; border-radius: 22px; border: 1.5px solid #ece4d6; background: #fff; }
+.steps-map h2 { margin: 0 0 0.2rem; font-size: 1.2rem; }
+.steps-map > p { margin: 0 0 1rem; font-size: 0.95rem; color: var(--muted); }
+.steps-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+.step-tile { position: relative; }
+.step-tile button {
+  display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; overflow: hidden;
+  font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  border: 1.5px solid; border-radius: 16px; background: #fff;
+}
+.step-top { display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.8rem; }
+.step-num { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; color: #fff; font-weight: 900; font-size: 1.05rem; }
+.step-top svg { width: 1.6rem; height: 1.6rem; }
+.step-text { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.7rem 0.8rem 0.9rem; font-weight: 800; line-height: 1.4; }
+.step-time { font-size: 0.86rem; font-weight: 700; line-height: 1.45; }
+.step-tile.sky button { border-color: #c9d8ea; }
+.step-tile.sky .step-top { background: #e4edf8; color: #10417a; }
+.step-tile.sky .step-num { background: #10417a; }
+.step-tile.sky .step-time { color: #10417a; }
+.step-tile.apricot button { border-color: #f5dcc0; }
+.step-tile.apricot .step-top { background: #fdead6; color: #a8500a; }
+.step-tile.apricot .step-num { background: #a8500a; }
+.step-tile.apricot .step-time { color: #a8500a; }
+.step-tile.lavender button { border-color: #d8d3f5; }
+.step-tile.lavender .step-top { background: #ebe7fd; color: #5b4bc4; }
+.step-tile.lavender .step-num { background: #5b4bc4; }
+.step-tile.lavender .step-time { color: #5b4bc4; }
+.step-tile.mint button { border-color: #bde8d5; }
+.step-tile.mint .step-top { background: #def5ea; color: #0b6b50; }
+.step-tile.mint .step-num { background: #0b6b50; }
+.step-tile.mint .step-time { color: #0b6b50; }
+.step-tile:not(:last-child)::after {
+  content: ''; position: absolute; top: 1.15rem; right: -1.25rem;
+  border-left: 0.8rem solid #10417a; border-top: 0.5rem solid transparent; border-bottom: 0.5rem solid transparent;
+}
+.steps-map .steps-save { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; margin-top: 0.8rem; font-weight: 700; }
+@media (min-width: 761px) { .step-tile:nth-child(4)::after { display: none; } }
+@media (max-width: 760px) {
+  .steps-grid { grid-template-columns: minmax(0, 1fr); gap: 1.35rem; }
+  .step-tile button { flex-direction: row; min-height: 72px; }
+  .step-top { flex: none; gap: 0.6rem; }
+  .step-text { flex: 1; justify-content: center; gap: 0.1rem; padding: 0.55rem 0.8rem; }
+  .step-tile:not(:last-child)::after {
+    top: auto; right: auto; left: 1.55rem; bottom: -1.05rem;
+    border-top: 0.75rem solid #10417a; border-bottom: none; border-left: 0.5rem solid transparent; border-right: 0.5rem solid transparent;
+  }
+}
+@media (hover: hover) { .step-tile button:hover { box-shadow: 0 6px 16px rgba(30, 41, 59, 0.12); } }
+.flow-step { scroll-margin-top: 6rem; }
+
+/* ───────── 傳給家人、另一個網站 ───────── */
+.share-box { margin: 26px 0 0; padding: 18px 22px 16px; border-radius: 18px; border: 1.5px solid #bde8d5; background: #ecfdf5; }
+.share-title { margin: 0 0 12px; font-weight: 800; }
+.share-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.share-btn {
+  flex: 1 1 200px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 60px; padding: 10px 18px; font: inherit; font-weight: 800;
+  border-radius: 14px; border: 2px solid #15703a; background: #fff; color: #15703a; text-decoration: none; cursor: pointer;
+}
+.share-btn.line { background: #15703a; color: #fff; }
+.share-btn svg { width: 1.4rem; height: 1.4rem; flex: none; }
+.share-msg { margin: 0; font-size: 0.95rem; font-weight: 700; color: #15703a; overflow-wrap: anywhere; }
+.share-msg:not(:empty) { margin-top: 10px; }
+.sister-site {
+  display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 16px 20px; border-radius: 16px;
+  border: 1.5px solid #d8d3f5; background: #f2f0ff; color: #1e293b; text-decoration: none;
+}
+.sister-site .qcard-icon { background: #e1dcfb; color: #5b4bc4; }
+.sister-site .qcard-text { flex: 1; }
+.sister-site > svg { flex: none; width: 1.4rem; height: 1.4rem; color: #5b4bc4; }
+/* 手機上七個等級排成兩排，按鈕才夠大 */
+@media (max-width: 560px) { .seg-7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* 是＝綠圈、否＝紅叉：不識字也分得出來 */
+.yn-mark { flex: none; width: 2.1em; height: 2.1em; border-radius: 50%; }
+.yn-inline { display: inline-flex; align-items: center; gap: 0.45rem; }
+.yn-inline .yn-mark { width: 1.5em; height: 1.5em; }
+.yn-label { display: inline-flex; align-items: center; justify-content: center; gap: 0.7rem; }
+.btn-unsure .yn-mark { background: #fff; }
+.answers-yesno { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.answers-yesno .btn { padding-inline: 0.5rem; }
+.answers-yesno .yn-label { gap: clamp(0.35rem, 2.4vw, 0.7rem); }
+.answers-yesno .btn .yn-mark { width: min(46px, 11.5vw); height: min(46px, 11.5vw); }
+.answers-yesno .btn-unsure .yn-mark { width: 38px; height: 38px; }

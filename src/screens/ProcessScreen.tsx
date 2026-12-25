@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+import { BulbIcon, CalculatorIcon, CalendarIcon, ChatIcon, ClockIcon, DocIcon, HeartIcon, HomeIcon, Ico, PersonIcon, PhoneIcon, PrinterIcon, RefreshIcon, RouteIcon, ShareIcon } from '../components/Icons'
 import { PayClassList, PayClassTable } from '../components/PayClass'
-import { CallButton, Card, Sources } from '../components/ui'
+import { CallButton, Card, Sources, PageHead } from '../components/ui'
 import { SOURCES } from '../data/meta'
 
 interface Step {
@@ -71,36 +73,80 @@ export const PROCESS_STEPS: Step[] = [
   },
 ]
 
+/** 七個步驟總覽圖。文字和時間取自上面的 PROCESS_STEPS，這裡只放短標題和圖示 */
+const MAP: { short: string; tone: 'sky' | 'apricot' | 'lavender' | 'mint'; icon: ReactNode }[] = [
+  { short: '提出申請', tone: 'sky', icon: <PhoneIcon /> },
+  { short: '電話約時間', tone: 'sky', icon: <CalendarIcon /> },
+  { short: '到家評估', tone: 'apricot', icon: <HomeIcon /> },
+  { short: '討論照顧計畫', tone: 'apricot', icon: <ChatIcon /> },
+  { short: '審核計畫', tone: 'lavender', icon: <DocIcon /> },
+  { short: '開始服務', tone: 'mint', icon: <HeartIcon /> },
+  { short: '持續追蹤', tone: 'mint', icon: <RefreshIcon /> },
+]
+
+function StepsMap() {
+  return (
+    <section className="steps-map" aria-label="七個步驟總覽">
+      <h2>七個步驟，一次看懂</h2>
+      <p className="no-print">點一格，就會跳到那一步的詳細說明。</p>
+      <ol className="steps-grid">
+        {MAP.map((m, i) => (
+          <li key={m.short} className={`step-tile ${m.tone}`}>
+            <button type="button" onClick={() => document.getElementById(`step-${i + 1}`)?.scrollIntoView({ block: 'start' })}>
+              <span className="step-top">
+                <span className="step-num">{i + 1}</span>
+                {m.icon}
+              </span>
+              <span className="step-text">
+                {m.short}
+                <span className="step-time">{PROCESS_STEPS[i].wait}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <a className="steps-save no-print" href="/seven-steps.png" target="_blank" rel="noopener noreferrer">
+        <span className="ico" aria-hidden="true">
+          <ShareIcon />
+        </span>
+        打開圖片版，可以存下來傳給家人
+      </a>
+    </section>
+  )
+}
+
 export function ProcessScreen() {
   return (
     <div className="process">
-      <h1 className="page-title">長照怎麼申請？流程圖</h1>
-      <p className="intro">從打電話申請到開始用服務，一般大約 2 到 4 週，各縣市不同（例如新北市公告從申請到核定在 11 個工作天內）。下面是每一步要等多久、誰會打給你、有問題可以找誰。</p>
+      <PageHead title="長照怎麼申請？流程圖" lead={<>從打電話申請到開始用服務，一般大約 2 到 4 週，各縣市不同（例如新北市公告從申請到核定在 11 個工作天內）。下面是每一步要等多久、誰會打給你、有問題可以找誰。</>} tone="mint" icon={<RouteIcon />} />
 
+      <StepsMap />
+
+      <h2 className="section-title">每一步的詳細說明</h2>
       <ol className="flow" aria-label="長照申請流程">
         {PROCESS_STEPS.map((s, i) => (
-          <li key={s.title} className="flow-step">
+          <li key={s.title} id={`step-${i + 1}`} className="flow-step">
             <div className="flow-head">
               <span className="flow-no" aria-hidden="true">
                 {i + 1}
               </span>
               <h2>{s.title}</h2>
             </div>
-            <p className="flow-wait">⏱ 要等多久：{s.wait}</p>
+            <p className="flow-wait"><Ico><ClockIcon /></Ico>要等多久：{s.wait}</p>
             <p>{s.what}</p>
             <dl className="flow-who">
               <div>
-                <dt>📞 誰會聯絡你</dt>
+                <dt><Ico><PhoneIcon /></Ico>誰會聯絡你</dt>
                 <dd>{s.contact}</dd>
               </div>
               <div>
-                <dt>🙋 你可以找誰</dt>
+                <dt><Ico><PersonIcon /></Ico>你可以找誰</dt>
                 <dd>{s.you}</dd>
               </div>
             </dl>
             {s.prep && (
               <div className="flow-prep">
-                <p className="field-label">📝 打電話前先準備</p>
+                <p className="field-label"><Ico><DocIcon /></Ico>打電話前先準備</p>
                 <ul className="bullets">
                   {s.prep.map((x) => (
                     <li key={x}>{x}</li>
@@ -108,7 +154,7 @@ export function ProcessScreen() {
                 </ul>
               </div>
             )}
-            {s.tip && <p className="flow-tip">💡 {s.tip}</p>}
+            {s.tip && <p className="flow-tip"><Ico><BulbIcon /></Ico>{s.tip}</p>}
           </li>
         ))}
       </ol>
@@ -175,13 +221,13 @@ export function ProcessScreen() {
           看能不能申請長照
         </a>
         <a className="btn btn-secondary" href="#/cost">
-          🧮 試算要付多少錢
+          <Ico><CalculatorIcon /></Ico>試算要付多少錢
         </a>
         <a className="btn btn-secondary" href="#/summary">
-          📝 印一張申請小抄
+          <Ico><DocIcon /></Ico>印一張申請小抄
         </a>
         <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-          🖨️ 列印流程圖
+          <Ico><PrinterIcon /></Ico>列印流程圖
         </button>
       </div>
       <Sources list={SOURCES.process} />

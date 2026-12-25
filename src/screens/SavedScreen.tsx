@@ -1,3 +1,5 @@
+import { PageHead } from '../components/ui'
+import { FolderIcon } from '../components/Icons'
 import { FLOWS, answeredPath } from '../data/flows'
 import { resultHeadline } from '../data/results'
 import { go } from '../router'
@@ -24,7 +26,7 @@ export function SavedScreen() {
 
   return (
     <div>
-      <h1 className="page-title">我的紀錄</h1>
+      <PageHead title="我的紀錄" tone="sky" icon={<FolderIcon />} />
       {saved.length === 0 ? (
         <p className="empty-box">還沒有存任何結果。回答完問題後，在結果頁最下面按「存下這次結果」。</p>
       ) : (

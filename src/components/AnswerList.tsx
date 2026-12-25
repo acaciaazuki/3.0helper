@@ -1,3 +1,6 @@
+import { PageHead } from './ui'
+import { EditIcon } from './Icons'
+import { YesNoMark } from './YesNoMark'
 import { answerLabel, answeredPath } from '../data/flows'
 import type { Answers, Flow } from '../data/types'
 
@@ -19,7 +22,7 @@ export function AnswerList({ flow, answers, changed, onPick, onDone }: Props) {
   )
   return (
     <div>
-      <h1 className="page-title">修改答案</h1>
+      <PageHead title="修改答案" tone="sky" icon={<EditIcon />} />
       {changed ? (
         <div className="edited-note">
           <p role="status">✓ 答案改好了。還要改的話，再按那一題。</p>
@@ -34,7 +37,10 @@ export function AnswerList({ flow, answers, changed, onPick, onDone }: Props) {
             <button type="button" className="answer-row" onClick={() => onPick(id)}>
               <span className="answer-row-text">
                 <span>{flow.questions[id].text}</span>
-                <strong>{answerLabel(flow.questions[id], answers[id]!)}</strong>
+                <strong className="yn-inline">
+                  {flow.questions[id].kind === 'yesno' && <YesNoMark value={answers[id]!} />}
+                  {answerLabel(flow.questions[id], answers[id]!)}
+                </strong>
               </span>
               <span className="answer-row-edit">修改</span>
             </button>

@@ -9,9 +9,13 @@
 - **辦身心障礙證明**：資格、流程、要帶什麼
 - **常用電話和補助**：專線電話、附近長照單位、還可以申請的補助、官方網站
 
-首頁和上方列的設計（`src/home.css`）與「失智照護小幫手」同一套；插圖 `public/family-*.webp` 由網站作者用 AI 產生。
+首頁、上方列（`src/home.css`）和內頁（`src/styles.css` 開頭的配色、`PageHead` 標題區）的設計都與「失智照護小幫手」同一套，圖示都是自己畫的線條圖示（`src/components/Icons.tsx`）；插圖 `public/family-*.webp` 由網站作者用 AI 產生。
 
 每頁一個問題、字大、按鈕大，可以「唸給我聽」。結果頁可以列印，帶去給照管專員看；也可以修改其中一題，或存到「我的紀錄」（`#/saved`）之後再看。
+
+「怎麼申請」頁最上面有七個步驟的總覽圖，圖片版是 `public/seven-steps.png`。時間或步驟有改時，`PROCESS_STEPS` 和圖片版要一起改。
+
+首頁可以用 LINE 把網址傳給家人（`src/components/Share.tsx`），傳出去顯示的圖是 `public/share.jpg`。
 
 ## 內容來源
 
@@ -53,3 +57,5 @@ npm run build    # 輸出到 dist/
 - Google 登入與 Google Drive（appDataFolder）同步答案
 - 透過 Cloudflare Worker 代理 Google Places，直接在站內列出附近據點
 - Capacitor 包成 iOS App（共用同一份程式）
+
+- **不識字也能作答**：「是」有綠圈、「否」有紅叉、不確定有問號（`src/components/YesNoMark.tsx`）

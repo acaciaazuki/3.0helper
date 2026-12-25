@@ -1,5 +1,7 @@
+import { ArrowIcon, BuildingIcon, DocIcon, ExternalIcon, FolderIcon, HandsIcon, HomeHeartIcon, HomeIcon, LevelsIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
 import type { ReactNode } from 'react'
-import { ArrowIcon, BuildingIcon, DocIcon, LevelsIcon, FolderIcon, HandsIcon, HomeIcon, NotebookIcon, PhoneIcon } from '../components/Icons'
+import { ShareSite } from '../components/Share'
+import { DEMENTIA_SITE } from '../data/meta'
 import { FLOWS, answeredPath } from '../data/flows'
 import { go } from '../router'
 import { useStore } from '../store'
@@ -94,6 +96,19 @@ export function HomeScreen() {
           看我存下來的結果（{savedCount} 筆）
         </a>
       )}
+
+      <a className="sister-site" href={DEMENTIA_SITE} target="_blank" rel="noopener noreferrer">
+        <span className="qcard-icon">
+          <HomeHeartIcon />
+        </span>
+        <span className="qcard-text">
+          <span className="qcard-title">家人有失智症？看「失智照護小幫手」</span>
+          <span className="qcard-hint">依失智程度找服務、防走失、去哪裡看醫生</span>
+        </span>
+        <ExternalIcon />
+      </a>
+
+      <ShareSite />
 
       <a className="call-banner" href="tel:1966">
         <span className="call-banner-icon">
