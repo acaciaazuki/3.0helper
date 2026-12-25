@@ -1,6 +1,7 @@
+import { CalculatorIcon, Ico, LevelsIcon, PinIcon } from '../components/Icons'
 import { Fragment, useState, type ReactNode } from 'react'
 import { PayClassList, PayClassTable } from '../components/PayClass'
-import { CallButton, Card, Sources } from '../components/ui'
+import { CallButton, Card, Sources, PageHead } from '../components/ui'
 import {
   AIDS_LIMITS,
   CARE_GROUPS,
@@ -27,7 +28,7 @@ const AIDS_RANGE = `${AIDS_LIMITS[1].toLocaleString('zh-TW')} 或 ${money(AIDS_L
 function Nearby({ q, children }: { q: string; children: ReactNode }) {
   return (
     <a className="map-card" href={mapUrl(q)} target="_blank" rel="noopener noreferrer">
-      <span aria-hidden="true">📍</span>
+      <span className="ico" aria-hidden="true"><PinIcon /></span>
       <span>{children}</span>
     </a>
   )
@@ -44,8 +45,7 @@ export function LevelsScreen() {
 
   return (
     <div>
-      <h1 className="page-title">依長照等級找服務</h1>
-      <p className="intro">選他的長照等級，看政府補助多少、能用哪些服務。數字越大，代表越需要照顧。</p>
+      <PageHead title="依長照等級找服務" lead={<>選他的長照等級，看政府補助多少、能用哪些服務。數字越大，代表越需要照顧。</>} tone="sky" icon={<LevelsIcon />} />
 
       <section className="card" aria-label="選擇長照等級">
         <p className="field-label">他是第幾級？</p>
@@ -113,7 +113,7 @@ function LevelDetail({ level }: { level: Level }) {
         sessionStorage.setItem(COST_FOCUS_KEY, focus)
       }}
     >
-      🧮 算算看自己要付多少
+      <Ico><CalculatorIcon /></Ico>算算看自己要付多少
     </a>
   )
   const bathCar = level >= BATH_CAR_LEVEL

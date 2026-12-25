@@ -1,6 +1,7 @@
+import { CalculatorIcon, Ico, PrinterIcon } from '../components/Icons'
 import { useEffect, useState, type ReactNode } from 'react'
 import { PayClassList, PayClassTable } from '../components/PayClass'
-import { Card, Sources } from '../components/ui'
+import { Card, Sources, PageHead } from '../components/ui'
 import {
   AIDS_GROUPS,
   AIDS_GROUP2_HOME_LIMIT,
@@ -167,8 +168,7 @@ export function CostScreen() {
 
   return (
     <div className="cost">
-      <h1 className="page-title">長照費用試算</h1>
-      <p className="intro">先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</p>
+      <PageHead title="長照費用試算" lead={<>先選他的狀況，再選要用的服務和次數，馬上算出政府補助多少、自己要付多少。</>} tone="sand" icon={<CalculatorIcon />} />
       <div className="cost-layout">
       <div className="cost-main">
 
@@ -429,7 +429,7 @@ export function CostScreen() {
 
       <div className="result-actions no-print">
         <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-          🖨️ 列印試算結果
+          <Ico><PrinterIcon /></Ico>列印試算結果
         </button>
         <button type="button" className="btn btn-secondary" onClick={() => resetCost()}>
           ↺ 全部清空

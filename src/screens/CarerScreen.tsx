@@ -1,3 +1,4 @@
+import { DocIcon, Ico } from '../components/Icons'
 import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
 import { CallButton, Card, Sources, Steps, Verdict } from '../components/ui'
@@ -98,7 +99,7 @@ function CarerResultView({ a, actions }: { a: Answers; actions: ReactNode }) {
         <Card title="想先知道大概幾分？">
           <p>可以先用「巴氏量表自我檢查」算算看。這只是參考，正式分數要由醫院評估。</p>
           <a className="btn btn-secondary" href="#/barthel">
-            📝 巴氏量表自我檢查
+            <Ico><DocIcon /></Ico>巴氏量表自我檢查
           </a>
           <p className="small">醫院評估要自費，各醫院收費不同，掛號前可以先打電話問。</p>
         </Card>

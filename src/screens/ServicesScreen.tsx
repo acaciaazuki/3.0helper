@@ -1,5 +1,5 @@
-import { TileArrow } from '../components/Icons'
-import { Card, Sources } from '../components/ui'
+import { CalculatorIcon, Ico, ListIcon, TileArrow } from '../components/Icons'
+import { Card, Sources, PageHead } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { COST_FOCUS_KEY } from './CostScreen'
 
@@ -29,8 +29,7 @@ const SERVICES = [
 export function ServicesScreen() {
   return (
     <div>
-      <h1 className="page-title">長照有哪些服務？</h1>
-      <p className="intro">評估通過後，政府依長照等級（第 1 到 8 級，數字越大代表越需要照顧）給 4 種補助額度。額度內第一類不用付，第二類和第三類付一部分。每一種都可以按「算算看」。</p>
+      <PageHead title="長照有哪些服務？" lead={<>評估通過後，政府依長照等級（第 1 到 8 級，數字越大代表越需要照顧）給 4 種補助額度。額度內第一類不用付，第二類和第三類付一部分。每一種都可以按「算算看」。</>} tone="mint" icon={<ListIcon />} />
 
       <nav className="next-links" aria-label="依長照等級找服務">
         <a className="tile" href="#/levels">
@@ -50,7 +49,7 @@ export function ServicesScreen() {
             </h3>
             <p>{s.desc}</p>
             <a className="btn btn-secondary calc-link" href="#/cost" onClick={() => sessionStorage.setItem(COST_FOCUS_KEY, s.focus)}>
-              🧮 算算看自己要付多少
+              <Ico><CalculatorIcon /></Ico>算算看自己要付多少
             </a>
           </li>
         ))}

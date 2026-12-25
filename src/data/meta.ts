@@ -76,3 +76,7 @@ export const PHONES: Phone[] = [
 
 /** 用 Google 地圖找附近的單位 */
 export const mapUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+
+export const SITE_URL = 'https://ltc-helper.s3311453038.workers.dev/'
+/** 同一位作者做的失智網站 */
+export const DEMENTIA_SITE = 'https://dementia-care-check.s3311453038.workers.dev/'

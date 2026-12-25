@@ -1,3 +1,5 @@
+import { PageHead } from './ui'
+import { EditIcon } from './Icons'
 import { answerLabel, answeredPath } from '../data/flows'
 import type { Answers, Flow } from '../data/types'
 
@@ -19,7 +21,7 @@ export function AnswerList({ flow, answers, changed, onPick, onDone }: Props) {
   )
   return (
     <div>
-      <h1 className="page-title">修改答案</h1>
+      <PageHead title="修改答案" tone="sky" icon={<EditIcon />} />
       {changed ? (
         <div className="edited-note">
           <p role="status">✓ 答案改好了。還要改的話，再按那一題。</p>

@@ -1,4 +1,5 @@
-import { CallButton } from '../components/ui'
+import { DocIcon, Ico, PrinterIcon } from '../components/Icons'
+import { CallButton, PageHead } from '../components/ui'
 import { CARE_GROUPS, RESPITE_ITEMS, communityItems, type Item } from '../data/cost'
 import { LTC_IDENTITY_IDS, LTC_NEED_IDS } from '../data/flows'
 import { IDENTITY_TEXT, NEED_TEXT } from '../data/results'
@@ -22,8 +23,7 @@ export function SummaryScreen() {
 
   return (
     <div className="cheat-sheet">
-      <h1 className="page-title">我的長照申請小抄</h1>
-      <p className="intro no-print">打 1966（前 5 分鐘免費）的時候看著講，也可以印出來，或用手機拍下來傳給家人。</p>
+      <PageHead title="我的長照申請小抄" lead={<>打 1966（前 5 分鐘免費）的時候看著講，也可以印出來，或用手機拍下來傳給家人。</>} tone="apricot" icon={<DocIcon />} />
 
       {!answeredAnything && (
         <p className="note no-print">
@@ -84,7 +84,7 @@ export function SummaryScreen() {
 
       <div className="result-actions no-print">
         <button type="button" className="btn btn-call" onClick={() => window.print()}>
-          🖨️ 列印這張小抄
+          <Ico><PrinterIcon /></Ico>列印這張小抄
         </button>
         <CallButton number="1966" label="打 1966 申請長照" />
       </div>

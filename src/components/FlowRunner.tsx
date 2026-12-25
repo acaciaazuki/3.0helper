@@ -1,3 +1,5 @@
+import { PageHead, type HeadTone } from './ui'
+import { BuildingIcon, DocIcon, EditIcon, HandsIcon, HomeIcon, ListIcon } from './Icons'
 import { useState, type ReactNode } from 'react'
 import { FLOWS, answeredPath, editAnswer } from '../data/flows'
 import type { Answers, FlowId } from '../data/types'
@@ -6,6 +8,14 @@ import { stopSpeaking } from '../speech'
 import { AnswerList } from './AnswerList'
 import { QuestionCard } from './QuestionCard'
 import { ResultActions } from './ResultActions'
+
+const FLOW_LOOK: Record<FlowId, { tone: HeadTone; icon: ReactNode }> = {
+  ltc: { tone: 'mint', icon: <HomeIcon /> },
+  carer: { tone: 'apricot', icon: <HandsIcon /> },
+  barthel: { tone: 'apricot', icon: <ListIcon /> },
+  disability: { tone: 'lavender', icon: <DocIcon /> },
+  facility: { tone: 'sand', icon: <BuildingIcon /> },
+}
 
 interface Props {
   flowId: FlowId
@@ -53,7 +63,7 @@ export function FlowRunner({ flowId, intro, renderResult }: Props) {
     const { id, first, draft, changed } = editing
     return (
       <div>
-        <h1 className="page-title">修改答案</h1>
+        <PageHead title="修改答案" tone="sky" icon={<EditIcon />} />
         {!first && <p className="note">改了答案後，要再多回答這一題。</p>}
         <QuestionCard
           key={id}
@@ -79,7 +89,7 @@ export function FlowRunner({ flowId, intro, renderResult }: Props) {
   if (!nextId) {
     return (
       <div className="result">
-        <h1 className="page-title">{flow.title}</h1>
+        <PageHead title={flow.title} {...FLOW_LOOK[flowId]} />
         {renderResult(
           answers,
           <ResultActions
@@ -98,7 +108,7 @@ export function FlowRunner({ flowId, intro, renderResult }: Props) {
   const question = flow.questions[nextId]
   return (
     <div>
-      <h1 className="page-title">{flow.title}</h1>
+      <PageHead title={flow.title} {...FLOW_LOOK[flowId]} />
       {path.length === 0 && intro}
       <QuestionCard
         key={question.id}

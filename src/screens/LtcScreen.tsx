@@ -1,6 +1,6 @@
+import { CalculatorIcon, ListIcon, RouteIcon, TileArrow } from '../components/Icons'
 import type { ReactNode } from 'react'
 import { FlowRunner } from '../components/FlowRunner'
-import { TileArrow } from '../components/Icons'
 import { CallButton, Card, Sources, Verdict } from '../components/ui'
 import { SOURCES } from '../data/meta'
 import { ltcResult } from '../data/results'
@@ -67,22 +67,31 @@ function LtcResultView({ a, actions }: { a: Answers; actions: ReactNode }) {
 
           <nav className="next-links" aria-label="接下來可以看">
             <a className="tile" href="#/process">
+              <span className="tile-icon sky">
+                <RouteIcon />
+              </span>
               <span className="tile-text">
-                <strong>🗺️ 怎麼申請？要等多久？</strong>
+                <strong>怎麼申請？要等多久？</strong>
                 <small>每一步誰會聯絡你、要準備什麼</small>
               </span>
               <TileArrow />
             </a>
             <a className="tile" href="#/services">
+              <span className="tile-icon lavender">
+                <ListIcon />
+              </span>
               <span className="tile-text">
-                <strong>📋 有哪些服務？</strong>
+                <strong>有哪些服務？</strong>
                 <small>照顧服務員（照服員）能做什麼、補助額度</small>
               </span>
               <TileArrow />
             </a>
             <a className="tile" href="#/cost">
+              <span className="tile-icon sand">
+                <CalculatorIcon />
+              </span>
               <span className="tile-text">
-                <strong>🧮 要付多少錢？</strong>
+                <strong>要付多少錢？</strong>
                 <small>政府補助和自己付的試算</small>
               </span>
               <TileArrow />
