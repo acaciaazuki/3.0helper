@@ -142,11 +142,11 @@ function FacilityResult({ a, actions }: { a: Answers; actions: ReactNode }) {
           <li>身體不舒服時送哪一家醫院？多久會通知家人？</li>
         </ul>
         <p className="small">
-          到現場時，看有沒有貼出設立許可證書。合法的住宿式長照機構，可以查
-          <a href="https://1966.gov.tw/LTC/cp-6443-71027-207.html" target="_blank" rel="noopener noreferrer">
-            衛福部的機構名單
+          到現場時，看有沒有貼出設立許可證書。哪些住宿式長照機構評鑑合格，可以查
+          <a href="https://1966.gov.tw/LTC/cp-6457-69929-207.html" target="_blank" rel="noopener noreferrer">
+            衛福部的評鑑結果
           </a>
-          。
+          。新開的可能還沒評鑑，名單上找不到就打 1966 問。
         </p>
       </Card>
 

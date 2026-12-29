@@ -9,7 +9,7 @@ export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost' | 'process'
     { title: '衛福部：機構住民補助每年最高18萬', url: 'https://www.mohw.gov.tw/cp-16-87895-1.html' },
     { title: '老人福利機構設立標準（各類機構收什麼人）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0050039' },
     { title: '長期照顧服務法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070040' },
-    { title: '衛福部長照專區（1966）：住宿式長照機構名單', url: 'https://1966.gov.tw/LTC/cp-6443-71027-207.html' },
+    { title: '衛福部長照專區（1966）：長照機構評鑑結果', url: 'https://1966.gov.tw/LTC/cp-6457-69929-207.html' },
     { title: '馨安長照：住宿式長照機構怎麼挑（民間機構的整理）', url: 'https://xaec.com.tw/long-term-care-facility-guide/' },
   ],
   subsidy: [
