@@ -38,7 +38,7 @@ export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost' | 'process'
     { title: '勞動力發展署：就業服務法第46條修正配套措施問答集（115年3月9日修）', url: 'https://fw.wda.gov.tw/wda-employer/home/download-file/2c95efb39895cb87019896c31bd10227.pdf' },
   ],
   cost: [
-    { title: '桃園市政府：失能者接受長期照顧交通接送服務實施計畫（車資計算方式）', url: 'https://ws.tycg.gov.tw/113083001' },
+    { title: '桃園市政府社會局：長照交通接送（車資計算方式在「實施計畫」檔案裡）', url: 'https://sab.tycg.gov.tw/News_Content.aspx?n=21506&s=1412290' },
     { title: '長期照顧服務申請及給付辦法（附表二額度、附表三交通分區、附表四價格、附表五自付比例）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=L0070059' },
     { title: '行政院公報：給付辦法附表（額度、各項價格、免付費的輔具、三類自付比例）', url: 'https://gazette.nat.gov.tw/EG_FileManager/eguploadpub/eg031113/ch08/type1/gov70/num29/images/Eg01.pdf' },
     { title: '衛福部長照專區（1966）：申請長照服務', url: 'https://1966.gov.tw/LTC/cp-6533-70777-207.html' },
