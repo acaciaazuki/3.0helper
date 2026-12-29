@@ -96,10 +96,10 @@ export function App() {
         <VisitCounter />
         <p className="license-line">
           本站文字採用{' '}
-          <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener noreferrer">
-            CC BY-NC 4.0
+          <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener noreferrer">
+            CC BY-NC-ND 4.0
           </a>{' '}
-          授權，歡迎非營利轉載，請註明出處。
+          授權，歡迎非營利轉載，請註明出處，不要改寫。
         </p>
       </footer>
     </>
