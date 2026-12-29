@@ -69,13 +69,14 @@ export function AboutScreen() {
       <Card title="歡迎轉載">
         <p>
           本站自己寫的說明文字和整理內容，採用
-          <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noopener noreferrer">
-            創用 CC 姓名標示－非商業性 4.0 國際授權
+          <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hant" target="_blank" rel="noopener noreferrer">
+            創用 CC 姓名標示－非商業性－禁止改作 4.0 國際授權
           </a>
           。
         </p>
         <ul className="bullets">
-          <li>可以免費轉載、分享、改寫，例如印給長輩看、放在社區或機構的公布欄。</li>
+          <li>可以照原樣免費轉載、分享，例如印給長輩看、放在社區或機構的公布欄。</li>
+          <li>不能改寫。改過的內容不能公開或傳給別人。</li>
           <li>轉載時請註明出處「長照申請小幫手」和網址。</li>
           <li>不能拿去賣錢或做商業用途。</li>
         </ul>
