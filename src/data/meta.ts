@@ -10,6 +10,7 @@ export const SOURCES: Record<'ltc' | 'carer' | 'disability' | 'cost' | 'process'
     { title: '老人福利機構設立標準（各類機構收什麼人）', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0050039' },
     { title: '長期照顧服務法', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=L0070040' },
     { title: '衛福部長照專區（1966）：長照機構評鑑結果', url: 'https://1966.gov.tw/LTC/cp-6457-69929-207.html' },
+    { title: '衛福部：住宿式長照機構清冊（點了會下載檔案）', url: 'https://www.mohw.gov.tw/dl-78174-63873444-aa54-4671-9fc6-e6006e84c5b2.html' },
     { title: '馨安長照：住宿式長照機構怎麼挑（民間機構的整理）', url: 'https://xaec.com.tw/long-term-care-facility-guide/' },
   ],
   subsidy: [
