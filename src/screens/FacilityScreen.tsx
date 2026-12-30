@@ -146,7 +146,11 @@ function FacilityResult({ a, actions }: { a: Answers; actions: ReactNode }) {
           <a href="https://1966.gov.tw/LTC/cp-6457-69929-207.html" target="_blank" rel="noopener noreferrer">
             衛福部的評鑑結果
           </a>
-          。新開的可能還沒評鑑，名單上找不到就打 1966 問。
+          。新開的可能還沒評鑑，可以查
+          <a href="https://www.mohw.gov.tw/dl-78174-63873444-aa54-4671-9fc6-e6006e84c5b2.html" target="_blank" rel="noopener noreferrer">
+            衛福部的完整機構清冊
+          </a>
+          （點了會下載檔案）。兩邊都找不到就打 1966 問。
         </p>
       </Card>
 
