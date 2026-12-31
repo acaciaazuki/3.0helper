@@ -101,6 +101,7 @@ export function App() {
           </a>{' '}
           授權，歡迎非營利轉載，請註明出處，不要改寫。
         </p>
+        <p>發布者：acacia</p>
       </footer>
     </>
   )
